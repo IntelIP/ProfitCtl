@@ -123,9 +123,16 @@ class PersistentService(EconomicCaseFixture):
             client.review(profile="../condere")
         with self.assertRaisesRegex(ValueError, "registered design profile"):
             client.review(profile="missing")
-        with self.assertRaisesRegex(ValueError, "valid self-contained") as invalid:
+        with self.assertRaisesRegex(ValueError, "missing: schema_version, name, question") as invalid:
             client.review(proposal={"raw_prompt": "private error content"})
         self.assertNotIn("private error content", str(invalid.exception))
+        self.assertNotIn("raw_prompt", str(invalid.exception))
+        with self.assertRaisesRegex(ValueError, "missing: peak, conditions"):
+            client.review(proposal={k: v for k, v in proposal.items() if k not in ("peak", "conditions")})
+        with self.assertRaisesRegex(ValueError, "Set schema_version"):
+            client.review(proposal={**proposal, "schema_version": "v1"})
+        with self.assertRaisesRegex(ValueError, "valid self-contained"):
+            client.review(proposal={**proposal, "peak": "private error content"})
         with self.assertRaisesRegex(ValueError, "size limit"):
             client.review(proposal={"x": "a" * MAX_REQUEST})
         (self.profiles / "link.json").symlink_to(profile)
@@ -169,4 +176,4 @@ class ListenerSafety(unittest.TestCase):
             operation = subprocess.CompletedProcess([], 1, stdout=output)
             with patch("profitctl_agent.design_service.subprocess.run", return_value=operation):
                 with self.assertRaises(ValueError):
-                    _review("profitctl", "/", {"schema_version": "profitctl.design/v1"})
+                    _review("profitctl", "/", json.loads((REPO / "examples/design/condere-queue.json").read_bytes()))

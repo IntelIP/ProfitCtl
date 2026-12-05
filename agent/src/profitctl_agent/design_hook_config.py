@@ -1,4 +1,4 @@
-"""Install or remove the two native ProfitCtl command hooks in user-owned JSON configuration."""
+"""Install or remove the native ProfitCtl prompt hook in user-owned JSON configuration."""
 import argparse
 import fcntl
 import hashlib
@@ -10,7 +10,9 @@ import stat
 import tempfile
 
 
-EVENTS = ("UserPromptSubmit", "Stop")
+EVENTS = ("UserPromptSubmit",)
+# Earlier releases also registered a blocking Stop hook; install and uninstall both remove it.
+MANAGED = ("UserPromptSubmit", "Stop")
 MAX_CONFIG = 4 * 1024 * 1024
 MISSING = object()
 
@@ -116,7 +118,8 @@ def _edit(raw, entry, install, baseline):
     hooks = doc.get("hooks", {}).copy()
     before = json.loads(baseline) if baseline is not None else {}
     changed = False
-    for event in EVENTS:
+    for event in MANAGED:
+        keep = install and event in EVENTS
         groups = hooks.get(event, [])
         if not isinstance(groups, list):
             raise ValueError(f"Expected a list of {event} hook groups.")
@@ -136,14 +139,14 @@ def _edit(raw, entry, install, baseline):
             if any(h != entry for h in matches):
                 raise ValueError(f"The {event} ProfitCtl handler was edited. Inspect it before changing configuration.")
             found |= bool(matches)
-            if matches and not install:
+            if matches and not keep:
                 changed = True
                 others = [h for h in handlers if h != entry]
                 if others:
                     remaining.append({**group, "hooks": others})
             else:
                 remaining.append(group)
-        if install and not found:
+        if keep and not found:
             remaining.append({"hooks": [entry]})
             changed = True
         if remaining or event in before.get("hooks", {}):

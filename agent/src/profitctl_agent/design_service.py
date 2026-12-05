@@ -167,9 +167,20 @@ def _profile(directory, name):
     return _decode(data)
 
 
+# Top-level members the Go calculator requires (internal/systemmodel/design.go); high_monthly is optional.
+DESIGN_FIELDS = ("schema_version", "name", "question", "workload", "cost_scope", "volume_driver", "volume_unit",
+                 "expected_monthly", "valid_through_monthly", "peak", "baseline", "proposed", "sensitivity",
+                 "conditions")
+
+
 def _review(binary, workspace, proposal):
     if not isinstance(proposal, dict):
         raise ServiceError("Supply a self-contained design proposal object.")
+    missing = [field for field in DESIGN_FIELDS if field not in proposal]
+    if missing:
+        raise ServiceError("The profitctl.design/v1 proposal is missing: " + ", ".join(missing) + ".")
+    if proposal["schema_version"] != "profitctl.design/v1":
+        raise ServiceError('Set schema_version to "profitctl.design/v1".')
     data = _encode(proposal, MAX_REQUEST)
     try:
         run = subprocess.run([binary, "system", "design", "-"], cwd=workspace, input=data,
