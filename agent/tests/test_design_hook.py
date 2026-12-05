@@ -110,6 +110,19 @@ class NativeHook(unittest.TestCase):
         self.assertEqual(counts, {"prompt": 4, "envelope": 1, "advised-profile": 1, "repeat": 1, "off": 1})
         self.assertTrue(all(p.read_bytes() == b"." * p.stat().st_size for p in state.glob("count-*")))
 
+    def test_antigravity_pre_invocation_uses_last_user_input_once(self):
+        def invoke(text, conversation="conv-1"):
+            return hook.handle({"hookEventName": "PreInvocation", "lastUserInput": text, "cwd": str(self.checkout),
+                                "conversationId": conversation, "invocationNum": 1,
+                                "transcriptPath": "/never/read"}, self.socket, self.routes)
+        first = invoke("Add two database replicas for the east region.")
+        guidance = first["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("least-privilege", guidance)
+        self.assertIsNone(invoke("Add two database replicas for the east region."))
+        self.assertIsNone(invoke("Let's do the signins", "conv-2"))
+        self.assertIsNone(invoke("<task-notification>Add a queue for report assembly.</task-notification>", "conv-3"))
+        self.assertIsNone(hook.handle({"hookEventName": "PreToolUse", "lastUserInput": QUESTION}, self.socket, self.routes))
+
     def test_unattended_runs_can_turn_the_hook_off(self):
         for value in ("off", "0", "false", " OFF "):
             with self.subTest(value=value), patch.dict("os.environ", {"PROFITCTL_DESIGN_HOOK": value}):

@@ -235,6 +235,11 @@ def _first_time(routes_path, session, topic):
 
 
 def handle(event, socket_path, routes_path):
+    antigravity = isinstance(event, dict) and event.get("hookEventName") == "PreInvocation"
+    if antigravity:
+        # Antigravity CLI runs PreInvocation before each model call and passes the person's latest prompt.
+        event = {"hook_event_name": "UserPromptSubmit", "prompt": event.get("lastUserInput"),
+                 "cwd": event.get("cwd"), "session_id": event.get("conversationId")}
     if not isinstance(event, dict) or event.get("hook_event_name") != "UserPromptSubmit":
         # Stop and every other event stay silent: the review never blocks or extends a finished turn.
         return None
@@ -278,6 +283,8 @@ def handle(event, socket_path, routes_path):
     except (OSError, ValueError, ImportError, RecursionError, RuntimeError):
         guidance += " The prepared local review is unavailable. " + INLINE
     _count(routes_path, "advised-profile" if profile else "advised-generic")
+    if antigravity:
+        return {"injectSteps": [{"systemMessage": {"systemMessage": guidance}}]}
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": guidance}}
 
 
