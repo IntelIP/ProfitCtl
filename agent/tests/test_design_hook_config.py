@@ -56,12 +56,12 @@ class NativeConfiguration(unittest.TestCase):
         config.configure("install", **self.args)
         settings = json.loads(self.claude.read_text())
         settings["new_user_setting"] = [1, 2, 3]
-        settings["hooks"]["Stop"][0]["hooks"].append({"type": "command", "command": "another"})
+        settings["hooks"]["UserPromptSubmit"][0]["hooks"].append({"type": "command", "command": "another"})
         self.claude.write_text(json.dumps(settings))
         config.configure("uninstall", **self.args)
         self.assertFalse(self.codex.exists())
         self.assertEqual(json.loads(self.claude.read_text()),
-                         {"new_user_setting": [1,2,3], "hooks": {"Stop": [{"hooks": [{"type":"command","command":"another"}]}]}})
+                         {"new_user_setting": [1,2,3], "hooks": {"UserPromptSubmit": [{"hooks": [{"type":"command","command":"another"}]}]}})
 
     def test_malformed_duplicate_and_symlinked_configs_fail_before_any_change(self):
         for data in ('{} broken', '{"model":"a","model":"b"}'):
@@ -80,7 +80,7 @@ class NativeConfiguration(unittest.TestCase):
     def test_conflicting_manually_edited_hook_is_preserved(self):
         config.configure("install", **self.args)
         data = json.loads(self.claude.read_text())
-        data["hooks"]["Stop"][0]["hooks"][0]["timeout"] = 15
+        data["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"] = 15
         self.claude.write_text(json.dumps(data))
         old = self.codex.read_bytes()
         with self.assertRaisesRegex(ValueError, "edited"):
@@ -100,3 +100,17 @@ class NativeConfiguration(unittest.TestCase):
             config.configure("install", **self.args)
         self.assertEqual(self.codex.read_text(), '{"existing": 1}')
         self.assertEqual(self.claude.read_text(), '{"model": "changed elsewhere"}')
+
+    def test_install_registers_only_the_prompt_hook_and_removes_a_legacy_stop_hook(self):
+        config.configure("install", **self.args)
+        entry = json.loads(self.claude.read_text())["hooks"]["UserPromptSubmit"][0]["hooks"][0]
+        self.assertNotIn("Stop", json.loads(self.claude.read_text())["hooks"])
+        for target in (self.codex, self.claude):
+            data = json.loads(target.read_text())
+            data["hooks"]["Stop"] = [{"hooks": [entry, {"type": "command", "command": "other"}]}]
+            target.write_text(json.dumps(data))
+        self.assertIsNotNone(config.configure("install", **self.args))
+        for target in (self.codex, self.claude):
+            hooks = json.loads(target.read_text())["hooks"]
+            self.assertEqual(hooks["Stop"], [{"hooks": [{"type": "command", "command": "other"}]}])
+            self.assertEqual(hooks["UserPromptSubmit"][0]["hooks"], [entry])

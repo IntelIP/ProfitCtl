@@ -6,6 +6,7 @@ import sys
 import tempfile
 import types
 import unittest
+import uuid
 from unittest.mock import Mock, patch
 
 from profitctl_agent import design_hook as hook
@@ -30,6 +31,7 @@ class NativeHook(unittest.TestCase):
         service.request = self.request = Mock(return_value={"summary": "Modeled estimate USD 18 monthly."})
         self.enterContext(patch.dict(sys.modules, {service.__name__: service}))
         self.enterContext(contextlib.chdir(self.checkout))
+        self.enterContext(patch.dict("os.environ", {"PROFITCTL_DESIGN_HOOK": ""}))
 
     def write_routes(self, routes):
         self.routes.write_text(json.dumps({"version": 1, "routes": routes}))
@@ -37,7 +39,7 @@ class NativeHook(unittest.TestCase):
 
     def event(self, event="UserPromptSubmit", text=QUESTION, **fields):
         payload = {"hook_event_name": event, "cwd": str(self.checkout), "transcript_path": "/never/read",
-                   "session_id": "unused", **fields}
+                   "session_id": str(uuid.uuid4()), **fields}
         if event == "Stop":
             payload.setdefault("stop_hook_active", False)
             payload["last_assistant_message"] = text
@@ -53,16 +55,79 @@ class NativeHook(unittest.TestCase):
         self.assertNotIn("79_xyz", str(extra))
         self.request.assert_called_once_with(self.socket, {"action": "review", "profile": "condere-queue"}, timeout=1.0)
 
-    def test_assistant_originated_proposal_and_one_stop_correction(self):
-        result = self.event("Stop", PROPOSAL)
-        self.assertEqual(result["decision"], "block")
-        self.assertIn("USD 18", result["reason"])
-        self.assertIsNone(self.event(text=result["reason"]))
-        self.assertIsNone(self.event("Stop", PROPOSAL, stop_hook_active=True))
-        self.assertIsNone(self.event("Stop", PROPOSAL, stop_hook_active="false"))
-        self.assertIsNone(self.event("Stop", PROPOSAL + " Cost is unmeasured. Duplicate retries need idempotency. "
-                                     "Enforce least privilege for queue readers."))
-        self.request.assert_called_once()
+    def test_stop_and_other_events_never_block_or_add_context(self):
+        for event in ("Stop", "SubagentStop", "PreToolUse"):
+            self.assertIsNone(self.event(event, PROPOSAL))
+        self.assertIsNone(self.event(text=hook.CONTINUATION + QUESTION))
+        self.request.assert_not_called()
+
+    def test_agent_and_harness_messages_are_not_human_proposals(self):
+        for text in ["Another Claude session sent a message:\n<agent-message>\nUse Workers Builds for previews and "
+                     "move tests to GitHub Actions. Build events go to a queue and a notifier worker.\n</agent-message>",
+                     "[SYSTEM NOTIFICATION - NOT USER INPUT] <task-notification> Agent finished: deploy the worker "
+                     "queue design </task-notification>",
+                     "<system-reminder>Add a queue for report assembly.</system-reminder> " + QUESTION]:
+            with self.subTest(text=text[:40]):
+                self.assertIsNone(self.event(text=text))
+        self.request.assert_not_called()
+
+    def test_everyday_planning_prompts_stay_silent(self):
+        for text in ["I still want to use Grok Build as well", "Let's do the signins",
+                     "Remove the key and rotate it. Remove Plane",
+                     "We want to leverage Linear and Github Spec Kit.",
+                     "Let's login to these subscriptions and set the CLIs up with the latest versions and plan our "
+                     "MCPs and Skill connections, etc along with Herdr setup",
+                     "Remove the Stop hook now and start the ProfitCtl fixes"]:
+            with self.subTest(text=text):
+                self.assertIsNone(self.event(text=text))
+
+    def test_advises_once_per_session_and_topic(self):
+        session = "session-a"
+        self.write_routes([{**self.route, "infer_project": True}])
+        first = self.event(text=QUESTION, session_id=session)
+        self.assertIn("USD 18", first["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(self.event(text=PROPOSAL, session_id=session))
+        generic = self.event(text="Add two database replicas for the east region.", session_id=session)
+        self.assertIn("inline", generic["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(self.event(text="Move audit events into a dedicated data store.", session_id=session))
+        self.assertIsNotNone(self.event(text=QUESTION, session_id="session-b"))
+        self.assertIsNotNone(self.event(text=QUESTION, session_id=None))
+        self.assertIsNotNone(self.event(text=QUESTION, session_id=None))
+        state = self.directory / hook.STATE_DIR
+        self.assertEqual(state.stat().st_mode & 0o777, 0o700)
+        self.assertTrue(all(p.stat().st_size == 0 for p in state.iterdir() if not p.name.startswith("count-")))
+        self.assertNotIn(session, " ".join(p.name for p in state.iterdir()))
+
+    def test_counts_outcomes_without_recording_text(self):
+        self.event(text="Show today's calendar.", session_id="s")
+        self.event(text="<task-notification>Add a queue for report assembly.</task-notification>", session_id="s")
+        self.event(text=QUESTION, session_id="s")
+        self.event(text=QUESTION, session_id="s")
+        with patch.dict("os.environ", {"PROFITCTL_DESIGN_HOOK": "off"}):
+            self.event(session_id="s")
+        state = self.directory / hook.STATE_DIR
+        counts = {p.name.removeprefix("count-"): p.stat().st_size for p in state.glob("count-*")}
+        self.assertEqual(counts, {"prompt": 4, "envelope": 1, "advised-profile": 1, "repeat": 1, "off": 1})
+        self.assertTrue(all(p.read_bytes() == b"." * p.stat().st_size for p in state.glob("count-*")))
+
+    def test_antigravity_pre_invocation_uses_last_user_input_once(self):
+        def invoke(text, conversation="conv-1"):
+            return hook.handle({"hookEventName": "PreInvocation", "lastUserInput": text, "cwd": str(self.checkout),
+                                "conversationId": conversation, "invocationNum": 1,
+                                "transcriptPath": "/never/read"}, self.socket, self.routes)
+        first = invoke("Add two database replicas for the east region.")
+        guidance = first["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("least-privilege", guidance)
+        self.assertIsNone(invoke("Add two database replicas for the east region."))
+        self.assertIsNone(invoke("Let's do the signins", "conv-2"))
+        self.assertIsNone(invoke("<task-notification>Add a queue for report assembly.</task-notification>", "conv-3"))
+        self.assertIsNone(hook.handle({"hookEventName": "PreToolUse", "lastUserInput": QUESTION}, self.socket, self.routes))
+
+    def test_unattended_runs_can_turn_the_hook_off(self):
+        for value in ("off", "0", "false", " OFF "):
+            with self.subTest(value=value), patch.dict("os.environ", {"PROFITCTL_DESIGN_HOOK": value}):
+                self.assertIsNone(self.event())
+        self.assertIsNotNone(self.event())
 
     def test_generic_proposals_do_not_use_prepared_prices(self):
         for text in ["Add two database replicas for the east region.",
@@ -127,8 +192,7 @@ class NativeHook(unittest.TestCase):
             self.assertIsNone(self.event(text=text))
         target = self.checkout / "transcript.json"
         target.write_text(PROPOSAL)
-        self.assertIsNone(self.event("Stop", None, transcript_path=str(target)))
-        self.assertIsNone(self.event("SubagentStop", PROPOSAL))
+        self.assertIsNone(self.event(text=None, transcript_path=str(target)))
         self.request.assert_not_called()
 
     def test_outage_and_untrusted_routes_use_generic_help(self):
