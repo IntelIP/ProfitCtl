@@ -61,7 +61,7 @@ The release does not promise an accounting system, general causal inference, aut
 
 **Invariants.** Preserve existing gross-margin semantics, source provenance, units, billing periods, and explicit unknowns. Add delivery, human effort, productization, adoption, and migration costs as separate named views without double counting. An estimate, a simulation, a sandbox measurement, and a billed actual must remain distinguishable. An agent cannot approve its own consequential action. Neither context separation nor a Git worktree is a security sandbox.
 
-**Testing.** Each story requires the direct tests stated below, relevant regression tests, and a repeatable user demo. Add behavior to the existing validation profiles rather than creating a parallel proof system. For product changes, use `validate-product` and `tabellio-validate gate` with [the committed validation manifest](../tabellio.validation.json). Bind results to the exact candidate commit and input/fixture versions. Required static, schema, semantic, workflow, operational, and security checks must pass. Unit tests alone do not establish the business outcome.
+**Testing.** Each story requires the direct tests stated below, relevant regression tests, and a repeatable user demo. Add behavior to the existing validation profiles rather than creating a parallel proof system. For product changes, use `validate-product` and the [required CI checks](../AGENTS.md#product-validation-gate). Bind results to the exact candidate commit and input/fixture versions. Required static, schema, semantic, workflow, operational, and security checks must pass. Unit tests alone do not establish the business outcome.
 
 **Cost boundary.** Repository validation stays offline and at zero provider spend, as required by [AGENTS.md](../AGENTS.md). Paid experiments, live credentials, production data, deployment, billing changes, publication, and merge require their own explicit authority. A live pilot, if authorized, runs separately from repository validation under a recorded budget. Unknown required spend or missing live evidence blocks the associated claim; an offline replay cannot stand in for it.
 
@@ -513,7 +513,7 @@ The release does not promise an accounting system, general causal inference, aut
 
 **Work type:** manual-task. **Owner:** unassigned release/pilot lead; product and finance acceptance required. **Target:** S10. **Risk:** high release and benefit claims. **Blocked by:** S10-A and required pilot evidence/authority.
 
-**Sources and surface:** all prior sprint acceptance contracts, [validation manifest](../tabellio.validation.json), and [Open-Core Roadmap](OPEN_CORE_ROADMAP.md). Own pilot acceptance, compatibility, release documentation, and support handoff; exclude outreach, pricing commitments, hosted expansion, or automatic publication.
+**Sources and surface:** all prior sprint acceptance contracts, [product validation gate](../AGENTS.md#product-validation-gate), and [Open-Core Roadmap](OPEN_CORE_ROADMAP.md). Own pilot acceptance, compatibility, release documentation, and support handoff; exclude outreach, pricing commitments, hosted expansion, or automatic publication.
 
 | Task | Type and bounded result | Direct check |
 | --- | --- | --- |

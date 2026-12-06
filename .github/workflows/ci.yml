@@ -35,6 +35,9 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
+      - name: Check maintained cost standards
+        run: go run scripts/judge_cost_standards.go skills/profitctl-cost-aware/references/templates test/fixtures/assessment_valid.json test/fixtures/agent_recommendation_valid.md
+
       - name: Run tests
         run: go test ./... -coverprofile=coverage.out -covermode=atomic
 
