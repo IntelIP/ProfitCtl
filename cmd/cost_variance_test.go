@@ -157,6 +157,39 @@ func TestCostDiffInvalidInputAndAliases(t *testing.T) {
 	require.Equal(t, 2, ExitCode(err))
 }
 
+func TestCostDiffRejectsUnknownFields(t *testing.T) {
+	f, _ := varianceFixture(t, "forecast", 10, 2, 20, costv1.DriverFixed)
+	a, _ := varianceFixture(t, "actual", 10, 3, 30, costv1.DriverFixed)
+	for _, target := range []string{"input", "forecast", "actual"} {
+		t.Run(target, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, target+".json")
+			args := []string{"--input", path}
+			if target == "input" {
+				varianceWriteJSON(t, path, variancev1.Input{Forecast: f, Actual: &a})
+			} else {
+				forecast := filepath.Join(dir, "forecast.json")
+				actual := filepath.Join(dir, "actual.json")
+				varianceWriteJSON(t, forecast, f)
+				varianceWriteJSON(t, actual, a)
+				args = []string{"--forecast", forecast, "--actual", actual}
+			}
+			_, err := varianceExecute(t, newCostDiffCommand(), args...)
+			require.NoError(t, err)
+
+			data, err := os.ReadFile(path)
+			require.NoError(t, err)
+			var fields map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal(data, &fields))
+			fields["unexpected"] = json.RawMessage("true")
+			varianceWriteJSON(t, path, fields)
+			_, err = varianceExecute(t, newCostDiffCommand(), args...)
+			require.Equal(t, 2, ExitCode(err))
+			require.ErrorContains(t, err, "unknown field")
+		})
+	}
+}
+
 func TestCostDiffUnavailableAndZeroJSON(t *testing.T) {
 	f, _ := varianceFixture(t, "forecast", 0, 2, 0, costv1.DriverFixed)
 	a, _ := varianceFixture(t, "actual", 1, 2, 2, costv1.DriverFixed)
