@@ -31,7 +31,7 @@ const siteSchema = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^
 assert.equal(siteSchema?.name, "ProfitCTL");
 assert.equal(siteSchema?.url, canonical);
 
-const routes = ["/"];
+const routes = ["/", "/docs/"];
 const pages = new Map();
 for (const route of routes) {
   const page = await readFile(new URL(route.slice(1) + "index.html", output), "utf8");

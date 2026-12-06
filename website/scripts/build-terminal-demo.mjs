@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,20 @@ try {
   await mkdir(output, { recursive: true });
   await writeFile(new URL("profitctl.wasm.gz", output), compressed);
   const goRoot = execFileSync("go", ["env", "GOROOT"], { cwd: repository, encoding: "utf8" }).trim();
-  for (const [source, name] of [["lib/wasm/wasm_exec.js", "wasm_exec.js"], ["LICENSE", "GO-LICENSE.txt"]]) {
+  const licenseInGoRoot = join(goRoot, "LICENSE");
+  const licenseAboveGoRoot = join(goRoot, "..", "LICENSE");
+  let licenseSource = "LICENSE";
+  try {
+    await access(licenseInGoRoot);
+  } catch {
+    try {
+      await access(licenseAboveGoRoot);
+      licenseSource = join("..", "LICENSE");
+    } catch {
+      throw new Error(`Go LICENSE not found at ${licenseInGoRoot} or ${licenseAboveGoRoot}`);
+    }
+  }
+  for (const [source, name] of [["lib/wasm/wasm_exec.js", "wasm_exec.js"], [licenseSource, "GO-LICENSE.txt"]]) {
     const destination = new URL(name, output);
     await rm(destination, { force: true });
     await writeFile(destination, await readFile(join(goRoot, source)));
