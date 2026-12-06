@@ -41,6 +41,12 @@ jobs:
       - name: Run tests
         run: go test ./... -coverprofile=coverage.out -covermode=atomic
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Run standalone agent tests
+        run: uv run --frozen --project agent --python 3.12 python -m unittest discover -s agent/tests
+
       - name: Write coverage summary
         run: go tool cover -func=coverage.out > coverage-summary.txt
 

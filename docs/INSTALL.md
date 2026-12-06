@@ -14,12 +14,14 @@ ProfitCtl ships a release-based install script for macOS and Linux. The script d
 For v0.4 evaluators on macOS, use the release archive or installer below. ProfitCtl currently provides no supported Homebrew tap.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.4.0-rc.1 bash
+curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | bash
 ```
 
 The script installs the CLI to `~/.local/bin` and the skill to `${CODEX_HOME:-$HOME/.codex}/skills/profitctl-cost-aware`. If the binary directory is not on your `PATH`, the installed skill uses its bundled platform binary.
 
 ## Codex and Claude Code
+
+For a ProfitCtl-owned investigation that resumes after a process restart, install the [standalone agent](standalone-investigations.md). The setup below provides direct access to economic calculations and saved decisions.
 
 Shared decisions require a build containing `profitctl decision` and `profitctl mcp --decisions`. Build from this checkout while the feature is under development. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.
 
