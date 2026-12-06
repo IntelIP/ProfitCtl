@@ -12,6 +12,7 @@ profitctl
 
 # Output of the go coverage tool
 *.out
+coverage-summary.txt
 
 # Dependency directories
 vendor/
