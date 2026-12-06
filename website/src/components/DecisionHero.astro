@@ -1,6 +1,5 @@
 ---
 import MarginFigure from "./MarginFigure.astro";
-const repoUrl = import.meta.env.PUBLIC_REPO_URL || "https://github.com/IntelIP/ProfitCtl";
 import { calculateExample, exampleMarginTarget, money, percent } from "../scripts/demo";
 
 const users = 1000;
@@ -16,8 +15,8 @@ const gap = example.candidate.margin - exampleMarginTarget;
       <h1 id="decision-hero-title">What does growth cost?</h1>
       <p>ProfitCTL is an open-source tool that models AI and infrastructure costs for teams building AI products. See how usage and pricing change your margin before you ship.</p>
       <div class="hero-actions">
-        <a class="hero-cta" href="#demo">Try the CLI demo <span aria-hidden="true">↘</span></a>
-        <a class="hero-link" href={repoUrl + "/blob/main/docs/INSTALL.md"} target="_blank" rel="noopener noreferrer"><span>Install guide</span><span aria-hidden="true">↗</span></a>
+        <a class="hero-cta" href="/docs/">Self-host ProfitCtl <span aria-hidden="true">↘</span></a>
+        <a class="hero-link" href="#demo"><span>Try the CLI demo</span><span aria-hidden="true">↘</span></a>
       </div>
       <p class="hero-facts">Open source · Runs on your machine · No sign-up</p>
     </div>

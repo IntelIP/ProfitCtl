@@ -1,0 +1,81 @@
+---
+import ProductLayout from "../layouts/ProductLayout.astro";
+import VideoOverview from "../components/VideoOverview.astro";
+const repoUrl = import.meta.env.PUBLIC_REPO_URL || "https://github.com/IntelIP/ProfitCtl";
+const install = [
+  "curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.4.0-rc.1 bash",
+  "~/.local/bin/profitctl --version",
+  '~/.local/bin/profitctl mcp --workspace-root "$PWD" </dev/null',
+].join("\n");
+const clientBuild = [
+  'install_dir="$PWD/build/client-bin"',
+  'mkdir -p "$install_dir"',
+  'go build -o "$install_dir/profitctl" .',
+  'go build -o "$install_dir/profitctl-standards" ./scripts/judge_cost_standards.go',
+].join("\n");
+const clientRegister = [
+  'decision_workspace="/absolute/path/to/decision-workspace"',
+  'codex mcp add profitctl -- "$install_dir/profitctl" mcp --decisions --workspace-root "$decision_workspace"',
+  'claude mcp add --scope local profitctl -- "$install_dir/profitctl" mcp --decisions --workspace-root "$decision_workspace"',
+].join("\n");
+const doctor = "profitctl doctor -f /path/to/profit.yml --catalog /path/to/provider-catalog.yml";
+const firstDecision = "go run . compare examples/hybrid_steady_profit.yml examples/hybrid_profit.yml";
+const upgrade = "curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=<tag> bash";
+---
+<ProductLayout title="Self-host ProfitCtl | Local CLI and Client Setup" description="Install the ProfitCtl evaluator pre-release, run the local CLI and stdio MCP server without an API key, connect Codex and Claude Code to one workspace, and check the release with doctor." pageType="docs">
+  <div class="site-shell docs-layout">
+  <nav class="docs-toc" aria-label="On this page">
+    <p>On this page</p>
+    <ol>
+      <li><a href="#local">What runs locally</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#clients">Connect clients</a></li>
+      <li><a href="#doctor">Check with doctor</a></li>
+      <li><a href="#first-decision">Read a saved scenario</a></li>
+      <li><a href="#upgrade">Upgrade or reinstall</a></li>
+      <li><a href="#help">Get help</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ol>
+  </nav>
+  <article class="docs-page">
+    <header class="docs-intro"><p class="eyebrow">Self-host guide</p><h1>Run ProfitCtl on your machine.</h1><p>Install the current evaluator pre-release, keep decisions in a local workspace, and connect Codex and Claude Code to that same workspace.</p></header>
+    <section id="local"><h2>1. What runs on your machine.</h2><p>The command-line tool, the stdio MCP server, and saved decisions run in a local workspace. Native CLI and MCP startup require no provider key.</p><p class="note">Paid assessment features require separate provider setup and incur that provider's costs.</p></section>
+    <section id="install"><h2>2. Install the current evaluator pre-release.</h2><p>The current evaluator prerelease is <code>v0.4.0-rc.1</code>. GitHub's latest-release endpoint excludes prereleases, so install that tag by name, then check the version.</p><pre><code>{install}</code></pre><p>Expected version: <code>profitctl v0.4.0-rc.1</code>. The installer supports macOS and Linux on amd64 and arm64. Windows amd64 users can extract the release ZIP and keep <code>profitctl.exe</code> and <code>profitctl-standards.exe</code> together. The shell installer does not support Windows.</p><a class="doc-link" href={repoUrl + "/blob/main/docs/INSTALL.md#verify-release-integrity"} target="_blank" rel="noopener noreferrer">Verify Release Integrity ↗</a></section>
+    <section id="clients"><h2>3. Connect Codex and Claude Code.</h2><p class="note">Shared decisions require a build containing <code>profitctl decision</code> and <code>profitctl mcp --decisions</code>. Build from this checkout while the feature is under development. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.</p><pre><code>{clientBuild}</code></pre><p>Set <code>decision_workspace</code> to the absolute directory that holds the scenarios and private decisions you want both clients to use, then register the stdio server in each client. In Claude Code, run registration from the project where you intend to use the server. Its local scope is private to this user and project. In Codex, use a distinct instance name when registering another workspace.</p><pre><code>{clientRegister}</code></pre><p>Open a new session in either client and reopen its ID in the other. Use <code>profitctl decision read ID --workspace "$decision_workspace"</code> to inspect the same revision from the terminal. The default server without <code>--decisions</code> supplies only the four read-only scenario tools.</p></section>
+    <section id="doctor"><h2>4. Check a release candidate.</h2><p><code>doctor</code> checks the current executable identity, injected version, supported runtime, selected config, and selected provider catalog. Missing required inputs produce an actionable message and exit code <code>2</code>. The command does not select another binary, create config, or mutate machine-global state.</p><pre><code>{doctor}</code></pre><ul><li><code>0</code>: success</li><li><code>1</code>: covenant breach</li><li><code>2</code>: config/validation/usage error</li><li><code>3</code>: external runtime/provider failure</li></ul></section>
+    <section id="first-decision"><h2>5. Read a saved scenario.</h2><p>The saved examples compare a steady-state contract with a pilot contract. The numbers are made up to show how the comparison works. From a source checkout, run:</p><pre><code>{firstDecision}</code></pre><VideoOverview /><div class="fixture-result"><div><span>Steady-state recurring revenue</span><strong>$2,000 / month</strong></div><div><span>Operating margin</span><strong>95%</strong></div><div><span>Cost per user</span><strong>$2.00</strong></div></div><p>The pilot example books more revenue, while the steady-state example has the higher operating margin and lower cost per user. A large up-front payment and a business that stays profitable month after month are different questions.</p><p>The comparison output lists revenue, recurring revenue, fees, booked and operating margins, cost per user, pass or fail against your targets, and which option leads on each measure.</p></section>
+    <section id="upgrade"><h2>6. Upgrade or reinstall.</h2><p>On macOS and Linux, run the installer again with the published tag in <code>PROFITCTL_VERSION</code>. The script downloads that tag, checks it against <code>SHA256SUMS</code>, and copies <code>profitctl</code> into the install directory (<code>~/.local/bin</code> unless <code>PROFITCTL_INSTALL_DIR</code> is set), replacing the binary at that path. To recover, run the same command with a known tag. The installer does not take a workspace path, so decisions stay in the workspace directory.</p><pre><code>{upgrade}</code></pre><p>The shell installer does not support Windows.</p></section>
+    <section id="help"><h2>7. Ask for help.</h2><ul><li><a href={repoUrl + "/issues/new?template=bug_report.yml"} target="_blank" rel="noopener noreferrer">Bug report</a></li><li><a href={repoUrl + "/issues/new?template=feature_request.yml"} target="_blank" rel="noopener noreferrer">Feature request</a></li><li><a href={repoUrl + "/issues/new?template=design_partner_request.yml"} target="_blank" rel="noopener noreferrer">Design-partner request</a></li></ul><p>Report vulnerabilities through the <a href={repoUrl + "/security/policy"} target="_blank" rel="noopener noreferrer">security policy</a>, not in a public issue. The policy asks for a private report to <a href="mailto:security@intelip.co">security@intelip.co</a>.</p><p>Further documentation is in the <a href={repoUrl + "/tree/main/docs"} target="_blank" rel="noopener noreferrer">docs folder on GitHub</a>.</p></section>
+    <section id="roadmap"><h2>8. The local core, and what is planned.</h2><p>The local core is MIT licensed and available now. Shared team workspaces and collaboration are planned after v1.0.0.</p></section>
+  </article>
+  </div>
+</ProductLayout>
+<style>
+  .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: calc(var(--section-y) / 2); }
+  .docs-toc { display: none; }
+  @media (min-width: 1000px) {
+    /* Sidebar at the page edge, article centred in the space beside it. */
+    .docs-layout { grid-template-columns: 220px 1fr minmax(0, 540px) 1fr; align-items: start; }
+    .docs-toc { display: block; grid-column: 1; position: sticky; top: 110px; padding-right: 24px; border-right: 1px solid var(--line); }
+    .docs-page { grid-column: 3; }
+  }
+  .docs-toc p { color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+  .docs-toc ol { display: grid; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: toc; }
+  .docs-toc a { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-size: var(--text-body); text-decoration: none; }
+  .docs-toc a::before { counter-increment: toc; content: counter(toc); color: var(--muted); font: 500 var(--text-small)/1 var(--font-mono); }
+  .docs-toc a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .docs-intro, .docs-page section { max-width: 540px; }
+  .eyebrow { margin: 0; color: var(--muted); font-size: var(--text-small); font-weight: 600; line-height: 1.5; }
+  h1 { margin-top: 12px; font-size: var(--text-h2); line-height: 1.08; letter-spacing: -.025em; font-weight: 600; text-wrap: balance; }
+  .docs-intro > p:last-child { margin-top: 18px; font-size: var(--text-lede); line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+  .docs-page section { padding-top: 50px; }
+  h2 { font-size: var(--text-h3); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+  section > p { margin-top: 16px; font-size: 16px; line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+  .doc-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--accent-ink); text-underline-offset: 4px; }
+  pre { margin: 24px 0 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: light-dark(#fafbf6, var(--dark-surface)); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.8; }
+  p code { padding: 2px 5px; border-radius: 4px; background: light-dark(#e8ede0, var(--dark-raised)); font-size: 13px; }
+  .note { padding: 14px 18px; border-radius: var(--radius); border-left: 3px solid var(--icon-sage); background: light-dark(#edf2e4, var(--dark-raised)); font-size: var(--text-small); }
+  .fixture-result { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 24px; }.fixture-result > div { display: grid; align-content: space-between; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }.fixture-result span { color: var(--muted); font-size: 13px; line-height: 1.5; }.fixture-result strong { font-size: 18px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  ul { padding-left: 20px; margin-top: 20px; font-size: 16px; line-height: 1.7; color: var(--muted); }li + li { margin-top: 12px; }li strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 620px) { .docs-intro > p:last-child { font-size: 15px; }.fixture-result { grid-template-columns: 1fr; }.fixture-result > div { grid-template-rows: auto; gap: 4px; }pre { padding: 16px; font-size: 12px; }h2 { font-size: 24px; } }
+</style>
