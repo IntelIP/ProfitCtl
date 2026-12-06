@@ -22,11 +22,12 @@
 
 ## Product validation gate
 
-- Unit tests are structural evidence only. Before review or merge readiness, run `tabellio-validate gate` with the committed `tabellio.validation.json` against the exact candidate commit.
-- Required schema, semantic, workflow, operational, and security evidence must pass. `blocked` is not `passed`; any new commit invalidates old evidence.
+- Before review or merge readiness, CI must pass on the exact candidate commit. Required checks are `verify-go`, `verify-install-smoke`, `verify-website`, `security-scan`, and `dead-code`. Any new commit invalidates old evidence.
+- `verify-go` checks gofmt formatting, checks for a diff after `go mod tidy`, runs `go vet ./...` and `go test ./...` with the coverage floor, and runs the maintained cost-standards judge.
+- Locally, run `go vet ./...`, `go test ./...`, and `go run scripts/judge_cost_standards.go skills/profitctl-cost-aware/references/templates test/fixtures/assessment_valid.json test/fixtures/agent_recommendation_valid.md`.
 - Pricing correctness, simulation integrity, maintained reference cost standards, CLI output, structured LLM parsing, and zero-cost validation are explicit boundaries.
 - Never call OpenRouter, deploy, publish, or mutate billing during validation. Upload generated evidence from CI; do not commit it.
-- Track rollout and failures in Linear. `PCTL-17` remains the legacy acceptance ID in the validation manifest; it has no matching Linear issue.
+- Track rollout and failures in Linear.
 
 ## Code cleanup
 
