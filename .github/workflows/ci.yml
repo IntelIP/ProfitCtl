@@ -36,7 +36,61 @@ jobs:
         run: go vet ./...
 
       - name: Run tests
-        run: go test ./...
+        run: go test ./... -coverprofile=coverage.out -covermode=atomic
+
+      - name: Write coverage summary
+        run: go tool cover -func=coverage.out > coverage-summary.txt
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-coverage
+          path: |
+            coverage.out
+            coverage-summary.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Report coverage and enforce floor
+        run: |
+          total=$(awk '/^total:/ { gsub("%", "", $NF); print $NF }' coverage-summary.txt)
+          floor=$(tr -d '[:space:]' < .coverage-floor)
+          printf 'coverage total %s%%; floor %s%%\n' "$total" "$floor"
+          {
+            printf '## Go coverage\n\n'
+            printf 'Total: %s%%\n\n' "$total"
+            printf 'Floor: %s%%\n\n' "$floor"
+            printf '### Lowest 10 packages\n\n'
+            printf '%s\n' 'Package | Coverage'
+            printf '%s\n' '--- | ---'
+            awk '
+              NR == 1 { next }
+              {
+                split($1, loc, ":")
+                file = loc[1]
+                stmts = $2 + 0
+                hits = $3 + 0
+                n = split(file, parts, "/")
+                pkg = ""
+                for (i = 1; i < n; i++) {
+                  if (pkg != "") pkg = pkg "/"
+                  pkg = pkg parts[i]
+                }
+                stmts_by[pkg] += stmts
+                if (hits > 0) covered_by[pkg] += stmts
+              }
+              END {
+                for (pkg in stmts_by) {
+                  pct = 0
+                  if (stmts_by[pkg] > 0) pct = (100 * covered_by[pkg]) / stmts_by[pkg]
+                  printf "%s %.6f\n", pkg, pct
+                }
+              }
+            ' coverage.out | sort -k2,2n -k1,1 | awk 'NR <= 10' | while read -r pkg pct; do
+              printf '%s | %.1f%%\n' "$pkg" "$pct"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          awk -v total="$total" -v floor="$floor" 'BEGIN { if ((total + 0) < (floor + 0)) exit 1 }'
 
       - name: Verify Go developer fallback identity
         run: |
