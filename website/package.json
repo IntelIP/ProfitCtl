@@ -9,7 +9,8 @@
     "build": "node scripts/check-analytics.mjs && node scripts/build-terminal-demo.mjs && bun scripts/check-terminal-demo.mjs && astro build && bun scripts/check-demo.mjs && node scripts/check-seo.mjs",
     "test:analytics": "node scripts/check-analytics.mjs",
     "preview": "astro preview",
-    "typecheck": "astro check && tsc --noEmit"
+    "typecheck": "astro check && tsc --noEmit",
+    "check:wrangler": "node scripts/check-wrangler-policy.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.2.8",
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.171.0"
   }
 }

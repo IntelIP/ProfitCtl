@@ -76,3 +76,16 @@ or search indexing. Deployment and domain changes require maintainer approval.
 
 The homepage and documentation follow the browser light or dark preference through
 native CSS, including cards, controls, text, and browser theme colors.
+
+## Deploying as a Worker
+
+Configure Workers Builds for `profitctl-website` with these settings.
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `website` |
+| Build command | `bun install --frozen-lockfile && bun run build` |
+| Production deploy command | `npx wrangler versions upload` |
+| Preview command | `npx wrangler preview` |
+
+The production command uploads a version. A maintainer performs the production cutover from Pages to the Worker on `profitctl.com`.
