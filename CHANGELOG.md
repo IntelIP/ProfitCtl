@@ -29,7 +29,6 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Canonical module/repository identity aligned to `IntelIP/ProfitCtl`.
-- Standalone agent tests now run in `verify-go`.
 - CLI exit behavior standardized.
 - Installer checksum matching is more robust across common checksum formats.
 - Simulation benchmarks are now discoverable through `go test -bench`.
