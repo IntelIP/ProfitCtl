@@ -143,7 +143,7 @@ Additional live blockers:
 
 | Service | Current role in IntelIP | Pricing posture used for modeling | How modeled |
 | --- | --- | --- | --- |
-| Cloudflare Workers | App runtime for `app.intelip.co` and `staging.intelip.co` | Workers Paid starts at $5/mo and includes generous request / CPU quotas for an early-stage app | Small fixed monthly baseline |
+| Cloudflare Workers | App runtime for IntelIP's agents and tools | Workers Paid starts at $5/mo and includes generous request / CPU quotas for an early-stage app | Small fixed monthly baseline |
 | Neon | Primary app database | Launch plan is usage-based, with typical low-load spend around the mid-teens and published compute/storage rates | Fixed database baseline with room for staging + prod |
 | Clerk | Auth and session management | Hobby is free; Pro starts at $20/mo annually | Fixed auth baseline |
 | Stripe Payments | Paid checkout | No monthly base fee for standard payments, but card processing takes a percentage plus a fixed fee | Variable billing / payment processing line |
