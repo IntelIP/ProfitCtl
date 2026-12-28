@@ -18,9 +18,9 @@ The helper uses the native Security framework. It exposes metadata checks, publi
 ```sh
 ~/.local/libexec/profitctl-release-keychain status
 ~/.local/libexec/profitctl-release-keychain sign \
-  dist/v0.4.0-rc.1 keys/profitctl-release-cosign.pub
+  dist/v0.1.4 keys/profitctl-release-cosign.pub
 bash scripts/release/verify-release-assets.sh \
-  v0.4.0-rc.1 dist/v0.4.0-rc.1 keys/profitctl-release-cosign.pub
+  v0.1.4 dist/v0.1.4 keys/profitctl-release-cosign.pub
 ```
 
 The local helper signs and verifies native archives, the Bun tarball, SPDX SBOMs, `SHA256SUMS`, and `RELEASE-SHA256SUMS`. Signatures are detached; transparency-log uploads are disabled. Check `RELEASE-SHA256SUMS` as well as signatures when reviewing the complete set.

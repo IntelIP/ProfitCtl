@@ -1,4 +1,4 @@
-# System economics v1 — v0.4.0 candidate
+# System economics v1 — v0.1.4 baseline
 
 ## Business objective
 
@@ -86,8 +86,8 @@ prevents a sample total from silently becoming a monthly forecast.
    arithmetic, unknowns, cycles, invalid references, unit conversion, duplicate
    IDs, nonfinite values, missing receipt charges and input bounds.
 3. **PCTL-30:** source-backed Condere template with unknown production inputs,
-   separate synthetic baseline/change/adverse fixtures, walkthrough, v0.4.0
-   candidate notes and draft PR. Validate through actual CLI entry points and
+   separate synthetic baseline/change/adverse fixtures, walkthrough, v0.1.4
+   release notes and draft PR. Validate through actual CLI entry points and
    existing exact-head product gate. No tag, merge, deployment or paid experiment.
 
 ## Deliberate limits

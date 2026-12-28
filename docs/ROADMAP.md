@@ -2,7 +2,7 @@
 
 Updated: 2026-10-07
 
-Status: Proposed capability roadmap. The [Versioned Sprint Plan](SPRINT_PLAN.md) maps the stages to proposed releases from v0.4.0 through v1.0.0. Delivery owners, dates, and spending budgets remain to be assigned.
+Status: Proposed capability roadmap. The [Versioned Sprint Plan](SPRINT_PLAN.md) maps the stages to proposed releases from the `0.1.x` baseline (`v0.1.4`) through `v1.0.0`. Delivery owners, dates, and spending budgets remain to be assigned.
 
 ## Product direction
 

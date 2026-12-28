@@ -2,7 +2,7 @@
 
 ## Current decision workflow
 
-The CLI starts a local stdio server in one operator-selected workspace. For private decision storage, launch it with `profitctl mcp --decisions --workspace-root /absolute/workspace`. See the [client setup instructions](INSTALL.md#codex-and-claude-code). The release candidate v0.4.0-rc.1 predates the decision tools. Build this branch or use an archive that includes them.
+The CLI starts a local stdio server in one operator-selected workspace. For private decision storage, launch it with `profitctl mcp --decisions --workspace-root /absolute/workspace`. See the [client setup instructions](INSTALL.md#codex-and-claude-code). The `v0.1.4` release archives include the decision tools.
 
 | Tool | Result and authority |
 | --- | --- |

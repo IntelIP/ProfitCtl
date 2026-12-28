@@ -16,8 +16,7 @@ This plan turns the [Product Development Roadmap](ROADMAP.md) into ten proposed 
 
 | Evidence | Current finding | Planning consequence |
 | --- | --- | --- |
-| [Latest stable release](https://github.com/IntelIP/ProfitCtl/releases/tag/v0.3.0) | Confirmed: `v0.3.0`, published 2026-08-05 | This is the stable starting point. |
-| [Current prerelease](https://github.com/IntelIP/ProfitCtl/releases/tag/v0.4.0-rc.1) | Confirmed: evaluator prerelease, published 2026-09-13 | Finish this release before adding another capability layer. |
+| [Current release](https://github.com/IntelIP/ProfitCtl/releases/tag/v0.1.4) | Reset to the `0.1.x` series (`v0.1.4`) to reflect current product maturity | This is the current starting point. Older `v0.2.0`–`v0.4.0` GitHub tags were retired. |
 | Current source and local CLI inspection | `system inspect`, `evaluate`, `compare`, and `receipts` exist. Explicit assumptions drive calculations; unknown costs remain unknown. | Extend the existing Go engine and interfaces. A rewrite is outside scope. |
 | Production example inspected during roadmap work | Condere example returned `incomplete`, with 19 missing inputs and null total cost and revenue. | Reconcile real inputs before making a financial recommendation. This count is a snapshot, not a permanent test oracle. |
 | Synthetic scenario checks | Baseline `$191.50`; lower model price with unchanged calls `$141.50`; lower price with more calls `$276.50`. | Use these as calculation regressions. They do not prove real savings. |
@@ -42,7 +41,7 @@ The release does not promise an accounting system, general causal inference, aut
 
 | Sprint | Target version | Roadmap stage | New result available to users | Depends on |
 | --- | --- | --- | --- | --- |
-| [S01](#s01) | **v0.4.0** | Existing foundation | A dependable local economics release with honest limits | Existing prerelease |
+| [S01](#s01) | **v0.1.4** | Existing foundation | A dependable local economics release with honest limits | Current `0.1.x` baseline |
 | [S02](#s02) | **v0.5.0** | 1. Measured economics | Usage and invoices reconcile into an inspectable cost ledger | S01 |
 | [S03](#s03) | **v0.6.0** | 1. Measured economics | One workflow has a sourced cost per accepted outcome and broader economics | S02 |
 | [S04](#s04) | **v0.7.0** | 2. Change impact | Proposed changes become traceable financial scenarios | S03 |
@@ -74,11 +73,11 @@ The release does not promise an accounting system, general causal inference, aut
 **Success thresholds.** Arithmetic fixtures have explicit expected answers below. Business targets for quality, latency, forecast error, human effort, and acceptable return are decisions, not invented numbers. Record their values and measurement method before the relevant experiment or acceptance run. Missing required thresholds block that evaluation.
 
 <a id="s01"></a>
-## S01 — v0.4.0: Make the existing foundation dependable
+## S01 — v0.1.4: Make the existing foundation dependable
 
 **Goal:** an evaluator can install ProfitCtl, compare scenarios, and see exactly where evidence is missing.
 
-**Start:** inspect the current prerelease, source, and existing release requirements. **Terminal result:** a validated v0.4.0 candidate and repeatable installation/demo record. **Scope boundary:** existing local CLI and MCP companion; no new agent runtime or live billing connector. **Learning outcome:** understand what the current deterministic engine can and cannot establish.
+**Start:** inspect the `v0.1.4` release, source, and existing release requirements. **Terminal result:** a validated `v0.1.4` release and repeatable installation/demo record. **Scope boundary:** existing local CLI and MCP companion; no new agent runtime or live billing connector. **Learning outcome:** understand what the current deterministic engine can and cannot establish.
 
 <a id="s01-a"></a>
 ### S01-A: Trust the existing economics calculations
@@ -108,7 +107,7 @@ The release does not promise an accounting system, general causal inference, aut
 
 **Work type:** manual-task. **Owner:** unassigned release maintainer. **Target:** S01. **Risk:** medium delivery/compatibility. **Blocked by:** S01-A.
 
-**Sources and surface:** [current prerelease](https://github.com/IntelIP/ProfitCtl/releases/tag/v0.4.0-rc.1), [installation guide](INSTALL.md), and existing release workflows. Own packaging checks and evaluator instructions; exclude deploying the website or publishing packages during preparation.
+**Sources and surface:** [current release](https://github.com/IntelIP/ProfitCtl/releases/tag/v0.1.4), [installation guide](INSTALL.md), and existing release workflows. Own packaging checks and evaluator instructions; exclude deploying the website or publishing packages during preparation.
 
 | Task | Type and bounded result | Direct check |
 | --- | --- | --- |
@@ -116,7 +115,7 @@ The release does not promise an accounting system, general causal inference, aut
 | S01-B2 | implementation: complete a clean-install CLI/MCP walkthrough using local fixture files | Installed version, `system evaluate`, `compare`, receipt import, and an allowed MCP read work; an out-of-root path is rejected. |
 | S01-B3 | manual-task: prepare the evaluator guide and compatibility notes from observed results | A second operator can follow the guide without private setup; remove an input and confirm the documented failure path. |
 
-**Sprint testing objective:** prove installation and honest calculation behavior on the integrated candidate, including package integrity and existing validation profiles. **Sprint demo:** install → calculate known example → compare → inspect incomplete Condere inputs. **Release task S01-R:** prepare **v0.4.0**; do not call the prerelease stable before publication.
+**Sprint testing objective:** prove installation and honest calculation behavior on the integrated candidate, including package integrity and existing validation profiles. **Sprint demo:** install → calculate known example → compare → inspect incomplete Condere inputs. **Release task S01-R:** prepare **v0.1.4**; do not call the release stable before publication.
 
 <a id="s02"></a>
 ## S02 — v0.5.0: Reconcile observed usage and cost
@@ -539,7 +538,7 @@ The release sequence is intentionally serial at its acceptance boundaries. Indep
 | Later-period actuals | S09–S10 | Finance/data owner, unassigned |
 | Team roles, retention, supported surface, and pilot acceptance | S10 | Product, security/data, and support owners |
 
-**First pull:** assign the S01 owner and perform S01-A1. Use its result to commit the actual v0.4.0 scope. The first substantive new capability after that foundation is S02's receipt-to-bill reconciliation. Do not start a swarm while the baseline is still unknown.
+**First pull:** assign the S01 owner and perform S01-A1. Use its result to commit the actual `0.1.x` scope. The first substantive new capability after that foundation is S02's receipt-to-bill reconciliation. Do not start a swarm while the baseline is still unknown.
 
 ## Tracker handoff
 
