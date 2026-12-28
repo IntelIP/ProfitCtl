@@ -19,18 +19,30 @@ const developer = { "@type": "Person", name: "Hudson Aikins" };
 const publisher = { "@type": "Organization", name: "IntelIP", url: "https://github.com/IntelIP" };
 const siteSchema = {
   "@context": "https://schema.org", "@type": "WebSite", name: "ProfitCTL",
-  url: new URL("/", canonicalOrigin).href,
+  url: new URL("/", canonicalOrigin).href, publisher,
+  inLanguage: "en-US",
+};
+const faqSchema = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: [
+    { "@type": "Question", name: "Can I use my own costs with ProfitCtl?", acceptedAnswer: { "@type": "Answer", text: "Yes. Save pricing, fixed and variable costs, usage, and targets in a YAML scenario. Compare it with another option, then inspect the output." } },
+    { "@type": "Question", name: "What happens when usage grows?", acceptedAnswer: { "@type": "Answer", text: "Use simulations and growth scenarios to test margin and cost limits. Tail-risk checks help expose outcomes that an average alone can hide." } },
+    { "@type": "Question", name: "What is available today?", acceptedAnswer: { "@type": "Answer", text: "The open-source local CLI, Codex skill, and CI output are available. Hosted workspaces, saved team history, and approvals are planned." } },
+  ],
 };
 const schema = pageType !== "product" ? {
   "@context": "https://schema.org", "@type": "TechArticle", headline: title,
   description, url: canonicalURL.href, image: imageURL.href,
-  author: developer, publisher,
+  author: developer, publisher, inLanguage: "en-US",
+  isPartOf: { "@type": "WebSite", name: "ProfitCTL", url: new URL("/", canonicalOrigin).href },
 } : {
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: "ProfitCTL",
   applicationCategory: "DeveloperApplication", operatingSystem: "macOS, Linux, Windows",
   description, url: canonicalURL.href, image: [iconURL.href, imageURL.href],
+  softwareVersion: "0.4.0-rc.1",
   license: repoUrl + "/blob/main/LICENSE", downloadUrl: repoUrl + "/releases",
-  author: developer, publisher, sameAs: repoUrl,
+  codeRepository: repoUrl, programmingLanguage: "Go",
+  author: developer, publisher, sameAs: [repoUrl, "https://github.com/IntelIP"],
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
@@ -48,8 +60,12 @@ const schema = pageType !== "product" ? {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="IntelIP and Hudson Aikins" />
-    <meta name="robots" content={pageType === "error" ? "noindex, follow" : "index, follow"} />
+    <meta name="robots" content={pageType === "error" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    {pageType !== "error" && <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />}
     <link rel="canonical" href={canonicalURL.href} />
+    {pageType !== "error" && <link rel="alternate" type="text/plain" title="ProfitCtl summary for LLMs (llms.txt)" href={new URL("/llms.txt", canonicalOrigin).href} />}
+    {pageType !== "error" && <link rel="alternate" type="text/plain" title="ProfitCtl full text for LLMs (llms-full.txt)" href={new URL("/llms-full.txt", canonicalOrigin).href} />}
+    <link rel="author" href="https://github.com/IntelIP" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:title" content={title} />
@@ -57,11 +73,14 @@ const schema = pageType !== "product" ? {
     <meta property="og:site_name" content="ProfitCTL" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={imageURL.href} />
+    <meta property="og:image:secure_url" content={imageURL.href} />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="ProfitCTL: Know your AI costs. Protect your margin." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:domain" content="profitctl.com" />
+    <meta name="twitter:url" content={canonicalURL.href} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL.href} />
@@ -79,6 +98,13 @@ const schema = pageType !== "product" ? {
         is:inline
         type="application/ld+json"
         set:html={JSON.stringify(siteSchema).replaceAll("<", "\\u003c")}
+      />
+    )}
+    {pageType === "product" && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(faqSchema).replaceAll("<", "\\u003c")}
       />
     )}
     {import.meta.env.PROD && openPanelClientId && (
