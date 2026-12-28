@@ -1,0 +1,69 @@
+---
+import River from "../River.astro";
+import AgentPromptButton from "../AgentPromptButton";
+import { setupPrompt, site } from "../../lib/site";
+import { calculateExample, exampleMarginTarget, money, percent } from "../../scripts/demo";
+
+const result = calculateExample({ users: 1000, requests: 60, price: 20 });
+const sources = [
+  { label: "Usage", value: "1,000 users × 60 requests" },
+  { label: "Price", value: "$20 per user a month" },
+  { label: "Research cost", value: "$0.08 a request" },
+];
+const outputs = [
+  { label: "Margin with research", value: percent(result.candidate.margin), note: `${percent(result.baseline.margin)} today` },
+  { label: "Cost per user", value: money(result.candidate.unitCost, 2), note: `${money(result.baseline.unitCost, 2)} today` },
+];
+const rows = [16.67, 50, 83.33];
+---
+
+<section data-region="hero" class="mx-auto max-w-page px-(--page-gutter) pt-4 pb-16 shell-expanded:pt-8">
+  <div class="mx-auto flex max-w-4xl flex-col items-center gap-4 text-center shell-expanded:gap-5">
+    <h1 class="text-hero">{site.tagline}</h1>
+    <p class="max-w-2xl text-lg text-muted-foreground">{site.summary}</p>
+    <AgentPromptButton client:idle prompt={setupPrompt} primary />
+  </div>
+
+  <p class="mt-4 text-center text-body text-muted-foreground">Adding web research to every answer, at 1,000 users paying $20 a month.</p>
+  <figure data-focal class="@container relative mt-3 overflow-hidden rounded-2xl p-3 shell-expanded:mt-4 shell-expanded:p-8">
+    <River />
+    <div class="relative grid items-stretch motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 @4xl:grid-cols-[minmax(0,1fr)_3rem_auto_3rem_minmax(0,1fr)] @6xl:grid-cols-[minmax(0,1fr)_6rem_auto_6rem_minmax(0,1fr)]">
+      <ul class="grid gap-1.5 @4xl:grid-rows-3 @4xl:gap-4">
+        {sources.map((item) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-x-4 rounded-lg bg-card px-4 py-2 text-card-foreground shadow-lg @4xl:items-center @4xl:py-3">
+            <span class="text-label text-muted-foreground">{item.label}</span>
+            <span class="text-right text-label tabular">{item.value}</span>
+          </li>
+        ))}
+      </ul>
+      <svg class="hidden size-full stroke-card @4xl:block" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        {rows.map((y) => <path d={`M0 ${y} C 50 ${y}, 50 50, 100 50`} stroke-width="2" vector-effect="non-scaling-stroke" />)}
+      </svg>
+      <span class="mx-auto h-5 w-0.5 bg-card @4xl:hidden" aria-hidden="true"></span>
+      <div class="mx-auto flex items-center gap-3 self-center rounded-xl bg-card px-4 py-2 text-card-foreground shadow-xl @4xl:flex-col @4xl:p-6">
+        <img src="/favicon.svg" width="44" height="44" alt="" />
+        <div class="@4xl:text-center">
+          <p class="text-title">ProfitCtl</p>
+          <p class="text-caption text-muted-foreground">compare options</p>
+        </div>
+      </div>
+      <span class="mx-auto h-5 w-0.5 bg-card @4xl:hidden" aria-hidden="true"></span>
+      <svg class="hidden size-full stroke-card @4xl:block" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        {rows.map((y) => <path d={`M0 50 C 50 50, 50 ${y}, 100 ${y}`} stroke-width="2" vector-effect="non-scaling-stroke" />)}
+      </svg>
+      <ul class="grid gap-1.5 @4xl:grid-rows-3 @4xl:gap-4">
+        {outputs.map((item) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-x-4 rounded-lg bg-card px-4 py-2 text-card-foreground shadow-lg @4xl:items-center @4xl:py-3">
+            <span class="text-label text-muted-foreground">{item.label}</span>
+            <span class="flex items-baseline gap-2 tabular"><span class="text-caption text-muted-foreground">{item.note}</span><span class="text-metric-sm">{item.value}</span></span>
+          </li>
+        ))}
+        <li class="flex flex-wrap items-center justify-between gap-x-4 rounded-lg bg-card px-4 py-2 text-card-foreground shadow-lg @4xl:py-3">
+          <span class="text-label text-muted-foreground">Verdict</span>
+          <span class="flex items-center gap-2 text-label"><span class="rounded-sm bg-brand px-2 py-0.5 text-brand-foreground">Margin holds</span> still above {exampleMarginTarget}%</span>
+        </li>
+      </ul>
+    </div>
+    <figcaption class="sr-only">Adding web research to every answer, at 1,000 users paying $20 a month. Usage, price and research cost go into ProfitCtl, which returns margin, cost per user and a verdict.</figcaption>
+  </figure>
+</section>

@@ -1,18 +1,15 @@
 ---
+import { buttonVariants } from "../components/ui/button";
 import ProductLayout from "../layouts/ProductLayout.astro";
 ---
-<ProductLayout title="Page missing | ProfitCTL" description="Return to the ProfitCTL homepage or open the documentation." pageType="error">
-  <section class="site-shell missing">
-    <p>404</p>
-    <h1>Page not found.</h1>
-    <a href="/">Return to ProfitCTL</a>
-    <a href="/docs/">Open the documentation</a>
+<ProductLayout title="Page missing | ProfitCtl" description="This ProfitCtl page does not exist. Open the homepage or the install docs to run a first comparison." pageType="error">
+  <section data-region="empty" class="mx-auto flex max-w-page flex-col items-center gap-5 px-(--page-gutter) py-24 text-center">
+    <p class="font-mono text-code text-muted-foreground">404</p>
+    <h1 class="text-section">This page does not exist.</h1>
+    <p class="max-w-prose text-reading text-muted-foreground">The link may be old or mistyped. Open the docs to install ProfitCtl and compare a product change on your machine.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/docs/#install" data-primary-action class={buttonVariants({ size: "lg" })}>Install from the docs</a>
+      <a href="/" class={buttonVariants({ size: "lg", variant: "outline" })}>Go to the homepage</a>
+    </div>
   </section>
 </ProductLayout>
-<style>
-  .missing { padding-block: clamp(60px, 12vw, 150px); }
-  p { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-  h1 { margin-block: 14px 24px; font-size: clamp(40px, 7vw, 84px); line-height: 1; letter-spacing: -.05em; }
-  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); text-underline-offset: 4px; }
-  a + a { margin-left: 24px; }
-</style>

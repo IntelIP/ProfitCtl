@@ -1,0 +1,18 @@
+---
+import ProductLayout from "../layouts/ProductLayout.astro";
+interface Props { title: string; heading: string; description: string }
+const { title, heading, description } = Astro.props;
+---
+<ProductLayout title={title} description={description} pageType="legal" breadcrumb={heading}>
+  <article data-prose class="mx-auto flex max-w-prose flex-col gap-4 px-(--page-gutter) py-10 text-reading shell-expanded:py-16 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-6 [&_h2]:text-title [&_li]:mt-1 [&_nav_a]:text-muted-foreground [&_nav_a]:no-underline [&_ul]:list-disc [&_ul]:pl-5">
+    <nav aria-label="Breadcrumb" class="text-caption text-muted-foreground">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="inline-flex min-h-6 items-center hover:text-foreground">ProfitCtl</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{heading}</li>
+      </ol>
+    </nav>
+    <h1 class="text-hero shell-expanded:text-section">{heading}</h1>
+    <slot />
+  </article>
+</ProductLayout>

@@ -1,0 +1,327 @@
+/*
+ * IntelIP token contract v1.1 (Tailwind CSS v4)
+ *
+ * This file is the structure every IntelIP product shares. It does three things:
+ *   1. Removes Tailwind's default color palette and font families, so raw defaults
+ *      such as bg-blue-600, text-gray-500 or an implicit Inter cannot render.
+ *   2. Maps semantic roles (set by a product theme file) to Tailwind utilities:
+ *      bg-background, text-foreground, bg-primary, border-border, font-sans, rounded-lg ...
+ *   3. Sets the structural scales: type, spacing base, layout, radius steps, shadows,
+ *      motion, paragraph spacing and OpenType features.
+ *
+ * It contains no brand values. Every color, typeface and the base radius come from
+ * exactly one product theme in ./themes/. Import order in the app's global stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @import "./intelip/contract.css";
+ *   @import "./intelip/themes/<product>.css";
+ *
+ * When shadcn/ui generated a globals.css, delete its :root/.dark color blocks and its
+ * @theme inline block; this file and the theme replace them.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. Remove defaults ------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+
+  /* Kept only because shadcn/ui primitives use bg-black/50 overlays and
+     text-white on destructive buttons. Product code uses semantic roles instead. */
+  --color-white: oklch(1 0 0);
+  --color-black: oklch(0 0 0);
+
+  /* 3a. Type scale: 16px base, hand-tuned and anchored on about 1.2 (it is not a
+     pure modular ratio; do not "correct" it). Sizes in rem so browser zoom and
+     text scaling work. Line-heights sit on the 4px grid; reading roles may use the
+     2px half-step. Every step carries its tracking: positive at 11-12px, zero at
+     14-16px, negative from 19px up. A product theme may override any step in its
+     own @theme block. */
+  --text-2xs: 0.6875rem;  /* 11px: legal, dense table meta */
+  --text-2xs--line-height: 1rem;           /* 16 */
+  --text-2xs--letter-spacing: 0.02em;
+  --text-xs: 0.75rem;     /* 12px */
+  --text-xs--line-height: 1rem;            /* 16 */
+  --text-xs--letter-spacing: 0.01em;
+  --text-sm: 0.875rem;    /* 14px: default product UI text */
+  --text-sm--line-height: 1.25rem;         /* 20 */
+  --text-sm--letter-spacing: 0em;
+  --text-base: 1rem;      /* 16px: reading text */
+  --text-base--line-height: 1.5rem;        /* 24 */
+  --text-base--letter-spacing: 0em;
+  --text-lg: 1.1875rem;   /* 19px */
+  --text-lg--line-height: 1.75rem;         /* 28 */
+  --text-lg--letter-spacing: -0.005em;
+  --text-xl: 1.4375rem;   /* 23px */
+  --text-xl--line-height: 1.75rem;         /* 28 */
+  --text-xl--letter-spacing: -0.01em;
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-2xl--line-height: 2.25rem;        /* 36 */
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 2.0625rem;  /* 33px */
+  --text-3xl--line-height: 2.5rem;         /* 40 */
+  --text-3xl--letter-spacing: -0.015em;
+  --text-4xl: 2.5rem;     /* 40px */
+  --text-4xl--line-height: 2.75rem;        /* 44 */
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 3rem;       /* 48px */
+  --text-5xl--line-height: 3.25rem;        /* 52 */
+  --text-5xl--letter-spacing: -0.025em;
+  --text-6xl: 3.5625rem;  /* 57px: marketing display only */
+  --text-6xl--line-height: 3.75rem;        /* 60 */
+  --text-6xl--letter-spacing: -0.025em;
+
+  /* Semantic type roles (use these in product code before numeric steps).
+     Weights: 400 regular, 500 medium, 600 semibold. No role uses a fourth weight. */
+  --text-display: 3rem;                    /* 48/52 */
+  --text-display--line-height: 3.25rem;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
+  --text-headline: 1.75rem;                /* 28/36 */
+  --text-headline--line-height: 2.25rem;
+  --text-headline--letter-spacing: -0.015em;
+  --text-headline--font-weight: 600;
+  --text-title: 1.1875rem;                 /* 19/28 */
+  --text-title--line-height: 1.75rem;
+  --text-title--letter-spacing: -0.005em;
+  --text-title--font-weight: 600;
+  --text-body: 0.875rem;                   /* 14/20 */
+  --text-body--line-height: 1.25rem;
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 400;
+  --text-reading: 1rem;                    /* 16/26: long-form text */
+  --text-reading--line-height: 1.625rem;
+  --text-reading--letter-spacing: 0em;
+  --text-reading--font-weight: 400;
+  --text-prose-chat: 1rem;                 /* 16/26: agent answers; compact paragraph spacing */
+  --text-prose-chat--line-height: 1.625rem;
+  --text-prose-chat--letter-spacing: 0em;
+  --text-prose-chat--font-weight: 400;
+  --text-label: 0.875rem;                  /* 14/20: on the numbered scale (was 13px) */
+  --text-label--line-height: 1.25rem;
+  --text-label--letter-spacing: 0em;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;                 /* 12/16 */
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.015em;
+  --text-caption--font-weight: 400;
+  --text-overline: 0.6875rem;              /* 11/16, uppercase only */
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+
+  /* Emphasized variants (Material 3 pattern): same size, leading and tracking as
+     the base role, one weight heavier, still within the three weights. Heading,
+     overline and metric roles are already 600 and have no variant. */
+  --text-body-emphasized: 0.875rem;
+  --text-body-emphasized--line-height: 1.25rem;
+  --text-body-emphasized--letter-spacing: 0em;
+  --text-body-emphasized--font-weight: 600;
+  --text-reading-emphasized: 1rem;
+  --text-reading-emphasized--line-height: 1.625rem;
+  --text-reading-emphasized--letter-spacing: 0em;
+  --text-reading-emphasized--font-weight: 600;
+  --text-prose-chat-emphasized: 1rem;
+  --text-prose-chat-emphasized--line-height: 1.625rem;
+  --text-prose-chat-emphasized--letter-spacing: 0em;
+  --text-prose-chat-emphasized--font-weight: 600;
+  --text-label-emphasized: 0.875rem;
+  --text-label-emphasized--line-height: 1.25rem;
+  --text-label-emphasized--letter-spacing: 0em;
+  --text-label-emphasized--font-weight: 600;
+  --text-caption-emphasized: 0.75rem;
+  --text-caption-emphasized--line-height: 1rem;
+  --text-caption-emphasized--letter-spacing: 0.015em;
+  --text-caption-emphasized--font-weight: 500;
+
+  /* Metric roles: KPI figures and key numbers. Always pair with `tabular`. */
+  --text-metric-lg: 1.75rem;               /* 28/32 */
+  --text-metric-lg--line-height: 2rem;
+  --text-metric-lg--letter-spacing: -0.015em;
+  --text-metric-lg--font-weight: 600;
+  --text-metric-md: 1.4375rem;             /* 23/28 */
+  --text-metric-md--line-height: 1.75rem;
+  --text-metric-md--letter-spacing: -0.01em;
+  --text-metric-md--font-weight: 600;
+  --text-metric-sm: 1rem;                  /* 16/24 */
+  --text-metric-sm--line-height: 1.5rem;
+  --text-metric-sm--letter-spacing: 0em;
+  --text-metric-sm--font-weight: 600;
+
+  /* Code roles: use with font-mono. 13px is a role-only step reserved for mono,
+     which sets optically larger than sans at the same size. */
+  --text-code: 0.8125rem;                  /* 13/20 */
+  --text-code--line-height: 1.25rem;
+  --text-code--letter-spacing: 0em;
+  --text-code--font-weight: 400;
+  --text-code-sm: 0.75rem;                 /* 12/16 */
+  --text-code-sm--line-height: 1rem;
+  --text-code-sm--letter-spacing: 0em;
+  --text-code-sm--font-weight: 400;
+
+  /* Marketing fluid roles. Marketing pages only; app surfaces keep fixed roles.
+     rem + vw so zoom still scales the text; max/min must stay <= 2.5 (WCAG 1.4.4,
+     lint IDS-FLUID-RATIO). Linear from 390px to 1440px viewports. */
+  --text-display-fluid: clamp(2.25rem, 1.7625rem + 2vw, 3.5625rem);       /* 36 -> 57, ratio 1.58 */
+  --text-display-fluid--line-height: 1.1;
+  --text-display-fluid--letter-spacing: -0.025em;
+  --text-display-fluid--font-weight: 600;
+  --text-headline-fluid: clamp(1.75rem, 1.4714rem + 1.1429vw, 2.5rem);    /* 28 -> 40, ratio 1.43 */
+  --text-headline-fluid--line-height: 1.2;
+  --text-headline-fluid--letter-spacing: -0.015em;
+  --text-headline-fluid--font-weight: 600;
+
+  /* 3b. Spacing: one 4px base. Tailwind derives p-1 = 4px, p-4 = 16px ...
+     Allowed computed values (px), checked at runtime by IDS-R-SPACING:
+       internals 0 1 2 4 6 8 | groups 12 16 20 24 | structure 32 40 48 64 80 96 */
+  --spacing: 0.25rem;
+
+  /* 3c. Layout: reading measure, page width, shell breakpoints. Tailwind's default
+     breakpoints stay; the shell-* variants follow window size classes and are for
+     shell changes only (pane count, rail to drawer). Use container queries inside. */
+  --container-prose: 65ch;
+  --container-page: 80rem;                 /* 1280px, including gutters */
+  --breakpoint-shell-medium: 37.5rem;      /* 600px */
+  --breakpoint-shell-expanded: 52.5rem;    /* 840px */
+  --breakpoint-shell-large: 75rem;         /* 1200px */
+
+  /* 3d. Motion easings (ease-standard, ease-enter, ease-exit, ease-emphasized). */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2);
+}
+
+/* 2. Semantic role mapping (values come from the product theme at runtime) */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--typeface-sans);
+  --font-mono: var(--typeface-mono);
+  --font-display: var(--typeface-display);
+
+  /* Radius steps derive from the theme's single --radius. */
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+
+  /* Shadows tinted by the theme's --shadow-color; elevation, not decoration. */
+  --shadow-xs: 0 1px 2px 0 color-mix(in oklab, var(--shadow-color) 6%, transparent);
+  --shadow-sm: 0 1px 3px 0 color-mix(in oklab, var(--shadow-color) 8%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--shadow-color) 8%, transparent);
+  --shadow-md: 0 4px 8px -2px color-mix(in oklab, var(--shadow-color) 10%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--shadow-color) 6%, transparent);
+  --shadow-lg: 0 12px 24px -6px color-mix(in oklab, var(--shadow-color) 12%, transparent),
+    0 4px 8px -4px color-mix(in oklab, var(--shadow-color) 6%, transparent);
+  --shadow-xl: 0 24px 48px -12px color-mix(in oklab, var(--shadow-color) 18%, transparent);
+}
+
+/* 3e. Motion durations: use as duration-(--duration-fast) etc. */
+:root {
+  --duration-instant: 100ms; /* press, toggle, focus */
+  --duration-fast: 150ms;    /* hover, tooltip */
+  --duration-base: 200ms;    /* tabs, accordion, small panels */
+  --duration-slow: 300ms;    /* dialog, sheet, route change */
+
+  /* 3f. Paragraph spacing (about the font size): mb-(--paragraph-spacing-body). */
+  --paragraph-spacing-reading: 1rem;    /* text-reading */
+  --paragraph-spacing-body: 0.75rem;    /* text-body, text-prose-chat */
+  --paragraph-spacing-dense: 0.5rem;    /* captions, dense panels */
+
+  /* 3g. Page gutter: px-(--page-gutter). 16px below 768px, 24px from 768px. */
+  --page-gutter: 1rem;
+
+  /* 3h. OpenType features. A decided theme may extend these for its face
+     (for example Inter's "cv11"). The tabular utility applies the numeric set. */
+  --font-features-ui: "kern" 1, "calt" 1;
+  --font-features-num: "kern" 1, "calt" 1, "tnum" 1, "lnum" 1;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-gutter: 1.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: var(--typeface-sans);
+    font-feature-settings: var(--font-features-ui);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--typeface-mono);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Numeric data: aligned lining digits for tables, KPIs, metric roles and diffs.
+   For IDs and hashes use font-mono with Tailwind's slashed-zero. */
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: var(--font-features-num);
+}

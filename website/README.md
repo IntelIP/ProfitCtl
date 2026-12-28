@@ -1,7 +1,12 @@
 # ProfitCtl Website
 
-Static product website for ProfitCTL, with a real CLI terminal demo, a separate
-cost calculator, and local documentation at `/docs/`.
+Static product website for ProfitCtl, built with Astro, React islands and
+Tailwind CSS. It has a real CLI terminal demo, a cost calculator, documentation
+at `/docs/`, and privacy, terms and license pages.
+
+Colors and type come from `src/styles/intelip/themes/profitctl.css`. Homepage
+copy shared by the page, its structured data and the Markdown versions lives in
+`src/lib/content.ts` and `src/lib/docs.ts`.
 
 ## Env
 
@@ -53,7 +58,8 @@ The build produces static files in `dist/`, including `robots.txt` and
 headings, structured data, and local links. The terminal runs the actual CLI as
 WebAssembly in a worker, against the fictional files in `examples/website_demo/`.
 It validates a baseline, simulates rising usage, and compares a cheaper route.
-The story loops automatically. Selecting a step holds its result. Reduced-motion
+On wide screens the story loops automatically. On phones, and with data saver on,
+it loads only when a visitor selects a step. Selecting a step holds its result. Reduced-motion
 settings show a single comparison without looping. Playback pauses when the demo is off screen or
 the page is hidden. No provider calls or local-file access are enabled.
 
@@ -66,16 +72,19 @@ read-only workspace are checked by `scripts/check-terminal-demo.mjs`.
 The separate calculator remains a simplified illustration. Neither it nor the
 terminal scenario uses live provider prices.
 
-The header and footer pair the ProfitCTL wordmark with the approved bold-plus
-calculator mark. Browser icons and the sharing thumbnail use muted sage and
-forest colors. Icon links and the sharing image are versioned to refresh caches. Development credit appears on
+The header and footer pair the ProfitCtl wordmark with the bold-plus
+calculator mark. Browser icons and the sharing thumbnail use the Light River
+greens. Icon links and the sharing image are versioned to refresh caches. Development credit appears on
 both pages and in their structured metadata: IntelIP and Hudson Aikins.
 
 Local source and a successful build do not establish publication
 or search indexing. Deployment and domain changes require maintainer approval.
 
-The homepage and documentation follow the browser light or dark preference through
-native CSS, including cards, controls, text, and browser theme colors.
+Pages follow the browser light or dark preference.
+
+The build also writes `/llms.txt`, `/llms-full.txt`, `/index.md`, `/docs.md`
+and `/third-party-notices.txt`. The terminal demo runs in `bun run preview`;
+the Astro dev server cannot load its WebAssembly runtime.
 
 ## Deploying as a Worker
 
