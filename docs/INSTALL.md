@@ -11,17 +11,17 @@ ProfitCtl ships a release-based install script for macOS and Linux. The script d
 
 ## Recommended Install
 
-For v0.4 evaluators on macOS, use the release archive or installer below. ProfitCtl currently provides no supported Homebrew tap.
+For `v0.1.4` on macOS and Linux, use the release archive or installer below. ProfitCtl currently provides no supported Homebrew tap.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.4.0-rc.1 bash
+curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.4 bash
 ```
 
 The script installs the CLI to `~/.local/bin` and the skill to `${CODEX_HOME:-$HOME/.codex}/skills/profitctl-cost-aware`. If the binary directory is not on your `PATH`, the installed skill uses its bundled platform binary.
 
 ## Codex and Claude Code
 
-Shared decisions require a build containing `profitctl decision` and `profitctl mcp --decisions`. Build from this checkout while the feature is under development. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.
+Shared decisions require a build containing `profitctl decision` and `profitctl mcp --decisions`. The `v0.1.4` release archives include both commands; building from source remains optional. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.
 
 ```bash
 install_dir="$PWD/build/client-bin"
@@ -48,15 +48,15 @@ Native release archives built from this branch also contain a Codex plugin with 
 
 ## Pin a Version
 
-The current evaluator prerelease is `v0.4.0-rc.1`. GitHub's latest-release endpoint excludes prereleases, so install it explicitly:
+The current release is `v0.1.4`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.4.0-rc.1 bash
+curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.4 bash
 ~/.local/bin/profitctl --version
 ~/.local/bin/profitctl mcp --workspace-root "$PWD" </dev/null
 ```
 
-Expected version: `profitctl v0.4.0-rc.1`. Native CLI and MCP startup require no provider key. Paid assessment features require separate configuration. The installer supports macOS and Linux on amd64 and arm64. Windows amd64 users can extract the release ZIP and keep `profitctl.exe` and `profitctl-standards.exe` together; the shell installer does not support Windows.
+Expected version: `profitctl v0.1.4`. Native CLI and MCP startup require no provider key. Paid assessment features require separate configuration. The installer supports macOS and Linux on amd64 and arm64. Windows amd64 users can extract the release ZIP and keep `profitctl.exe` and `profitctl-standards.exe` together; the shell installer does not support Windows.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=<tag> bash
@@ -67,8 +67,8 @@ curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/inst
 Install the release tarball with Bun:
 
 ```bash
-curl -fSL https://github.com/IntelIP/ProfitCtl/releases/download/v0.4.0-rc.1/profitctl-0.4.0-rc.1.tgz -o profitctl-0.4.0-rc.1.tgz
-bun add --global ./profitctl-0.4.0-rc.1.tgz
+curl -fSL https://github.com/IntelIP/ProfitCtl/releases/download/v0.1.4/profitctl-0.1.4.tgz -o profitctl-0.1.4.tgz
+bun add --global ./profitctl-0.1.4.tgz
 profitctl --version
 profitctl mcp --workspace-root "$PWD" </dev/null
 ```
@@ -99,13 +99,6 @@ Registry publication is intentionally disabled. GitHub visibility does not chang
 curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_INSTALL_DIR=/usr/local/bin bash
 ```
 
-## Custom Mirror
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | \
-  PROFITCTL_DOWNLOAD_BASE_URL=https://downloads.intelip.co/profitctl bash
-```
-
 ## Developer Build from Source
 
 ```bash
@@ -118,13 +111,10 @@ go build -o profitctl .
 ## Developer Install via go install
 
 ```bash
-go install github.com/IntelIP/ProfitCtl/cmd/profitctl@<version>
+go install github.com/IntelIP/ProfitCtl/cmd/profitctl@v0.1.4
 ```
 
-Choose a commit or future tag that contains `cmd/profitctl`; the current published
-`v0.2.0` tag predates this package. Source and Go installs are explicit developer
-fallbacks. The checksum-verified GitHub Release installer is the primary supported
-path; the private Bun package is the secondary development path.
+Pin `@v0.1.4` explicitly: retired `v0.2.0`–`v0.4.0` tags remain permanently cached on the public Go module proxy, so `@latest` will not select `v0.1.4`. Source and Go installs are explicit developer fallbacks. The checksum-verified GitHub Release installer is the primary supported path; the private Bun package is the secondary development path.
 
 ## Verify the Current Published Install
 
@@ -156,7 +146,7 @@ Public GitHub releases include:
 Example verification flow for `darwin_arm64`:
 
 ```bash
-TAG=v0.4.0-rc.1
+TAG=v0.1.4
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.tar.gz"
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.tar.gz.sig"
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.spdx.json"

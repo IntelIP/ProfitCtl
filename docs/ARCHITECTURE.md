@@ -15,7 +15,5 @@
 ## CI/CD Architecture
 
 - GitHub Actions provides required public repo checks: `verify-go`, `verify-install-smoke`, and `security-scan`
-- Canonical public release channel: GitHub Releases
+- Canonical public release channel: GitHub Releases (sole release host)
 - Public releases include detached Cosign signatures, SPDX JSON SBOMs, and the release verification public key
-- Release artifacts mirrored to Hostinger VPS at `/opt/profitctl/releases`
-- Optional mirror endpoint: `https://downloads.intelip.co/profitctl`

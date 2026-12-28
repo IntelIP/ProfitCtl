@@ -1,6 +1,6 @@
 {
   "name": "profitctl-cost-aware",
-  "version": "0.3.0",
+  "version": "0.1.4",
   "description": "Compare local economics and save revisioned decisions in a selected workspace.",
   "author": {"name": "IntelIP"},
   "skills": "./skills/",

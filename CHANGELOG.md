@@ -2,18 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.4.0-rc.1] — evaluator prerelease
+## [0.1.4]
 
 ### Added
 
 - Local system evidence inspection and versioned service/workload economics.
 - Explicit change propagation, missing-input acquisition reports and sanitized Condere receipt summaries.
+- Versioned economic decisions (`profitctl decision` and `profitctl mcp --decisions`) shared across Codex and Claude Code.
+- Signed native installers, SPDX SBOMs, detached Cosign signatures, and Bun release tarball.
 - Condere production template, synthetic cascading-cost examples and system-design walkthrough.
 
 ### Changed
 
+- Reset the release version line to the `0.1.x` series to reflect current product maturity. (Previously published tags `v0.2.0`–`v0.4.0` were retired on GitHub; older Go module proxy entries remain immutable.)
 - Exclude generated directories and symlinks from collection; include TOML and Dockerfile variants. Python source is opt-in for local inspection only.
 - Recognize Modal in the maintained official-domain provider registry.
+- Retired the stale VPS download mirror (`downloads.intelip.co`); GitHub Releases is the sole release host.
 
 ## [Unreleased]
 
