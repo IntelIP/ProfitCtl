@@ -15,27 +15,32 @@ copy shared by the page, its structured data and the Markdown versions lives in
   The production origin defaults to `https://profitctl.com`.
   Set it to the actual public origin before deploying elsewhere.
 - Cloudflare Pages: set `GO_VERSION=1.26.8` to match `go.mod`.
-- `PUBLIC_OPENPANEL_CLIENT_ID`: the public ID of the ProfitCtl **write** client.
-  Set it in the Cloudflare Pages production build environment to enable analytics.
-  Leave it unset for development and previews. Never use the MCP read client or
-  put a client secret in a `PUBLIC_*` variable.
 
 ## Analytics
 
-The shared layout loads the [official OpenPanel script](https://openpanel.dev/docs/sdks/script)
-asynchronously on `profitctl.com` and `www.profitctl.com`. It records page views
-and outgoing link clicks on the homepage and documentation. It does not identify
-visitors by name or email, or enable custom attribute tracking.
+`src/scripts/analytics.ts` sends page visits and a few named actions to the
+"IntelIP websites" project in PostHog (US hosting). PostHog's code ships with the
+site instead of loading from PostHog. It sets no cookies, stores nothing in the
+browser, records no sessions and creates no visitor profiles.
 
-The script stays unloaded on local and preview domains, when the public client
-ID is absent, and when Do Not Track or Global Privacy Control is enabled.
-Browser blockers can also prevent collection. The MCP credentials in Doppler
-are for reading reports and are never included in the website.
+It runs only on `profitctl.com` and `www.profitctl.com`, and stays off when Do Not
+Track or Global Privacy Control is on. Content blockers can also stop it. PostHog
+adds campaign labels (`utm_*`) from the link to each page visit.
 
-Run `bun run test:analytics` for the domain, privacy, and duplicate-load checks.
-These checks also run during the build. Local checks do not prove live event
-receipt; verify a page view in ProfitCtl's OpenPanel project after an approved
-production deployment.
+| Action | Sent when a visitor |
+| --- | --- |
+| `setup_prompt_copied` | copies the prompt that sets up ProfitCtl with an agent |
+| `command_copied` | copies a command |
+| `calculator_used` | changes the calculator |
+| `terminal_demo_started` | starts the terminal demo |
+| `terminal_demo_completed` | reaches the end of the demo's comparison |
+| `package_download_clicked` | clicks a release download |
+
+Each action counts once per page. The project token in that file is public and can
+only send events. Never put a personal API key (`phx_`) in the site.
+
+`bun run test:analytics` checks all of this without sending anything, and runs with
+every build. After a release, confirm that a page visit arrives in PostHog.
 
 ## Run
 

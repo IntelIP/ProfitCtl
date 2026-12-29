@@ -13,7 +13,7 @@ Add the skill to Codex and Claude Code:
 profitctl skill install
 ```
 
-npm downloads only the program for your platform: macOS and Linux on arm64 or x64, and Windows on x64. The launcher needs Node.js 18 or later.
+npm downloads only the program for your platform: macOS and Linux on arm64 or x64. The launcher needs Node.js 18 or later. On Windows, use the [release ZIP](https://github.com/IntelIP/ProfitCtl/releases).
 
 Documentation: <https://profitctl.com/docs/>
 

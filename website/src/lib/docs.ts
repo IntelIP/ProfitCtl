@@ -14,7 +14,7 @@ export const docs: Section[] = [
       { p: "Copy the setup prompt into Claude Code, Codex, Grok or another coding agent. It installs ProfitCtl, connects it to your agent and runs a first comparison." },
       { prompt: true },
       { p: platformSupport },
-      { p: "Or install it yourself with npm. It needs Node.js 18 or later:" },
+      { p: "Or install it yourself with npm on macOS or Linux. It needs Node.js 18 or later:" },
       { code: `${npmInstall}\nprofitctl --version` },
       { p: "`pnpm add -g profitctl` and `bun add -g profitctl` work too. Without Node.js, use the installer on macOS or Linux:" },
       { code: `${installCommand}\n~/.local/bin/profitctl --version` },

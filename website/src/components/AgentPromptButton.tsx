@@ -1,6 +1,7 @@
 import { CheckIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { trackAction } from "@/scripts/analytics";
 
 type Props = { prompt: string; label?: string; className?: string; primary?: boolean };
 
@@ -57,6 +58,7 @@ export default function AgentPromptButton({ prompt, label = "Set up ProfitCtl wi
     try {
       await navigator.clipboard.writeText(prompt);
       setState("copied");
+      trackAction("setup_prompt_copied");
     } catch {
       setState("failed");
     }

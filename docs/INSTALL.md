@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/inst
 
 ## npm, pnpm and Bun
 
-Available from `v0.1.5`. Each command downloads the launcher and only the program for your platform: macOS and Linux on arm64 or x64, and Windows on x64. The launcher needs Node.js 18 or later.
+Available from `v0.1.5`. Each command downloads the launcher and only the program for your platform: macOS and Linux on arm64 or x64. The launcher needs Node.js 18 or later. On Windows, use the release ZIP.
 
 ```bash
 npm install -g profitctl
