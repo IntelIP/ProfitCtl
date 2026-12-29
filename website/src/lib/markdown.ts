@@ -1,6 +1,6 @@
 import { evidence, faqs, surfaces, useCases } from "./content";
 import { docs, type Block } from "./docs";
-import { installCommand, platformSupport, setupPrompt, site } from "./site";
+import { installCommand, npmInstall, platformSupport, setupPrompt, site } from "./site";
 import { calculateExample, exampleMarginTarget, exampleRequestCost, money, percent } from "../scripts/demo";
 
 const fence = (code: string, lang = "sh") => "```" + lang + "\n" + code + "\n```";
@@ -23,7 +23,9 @@ export function homeMarkdown() {
     "## Install",
     "Paste this prompt into a coding agent:",
     fence(setupPrompt, "text"),
-    "Or install it yourself on macOS or Linux:",
+    "Or install it yourself with npm, pnpm or Bun:",
+    fence(npmInstall),
+    "Without Node.js, on macOS or Linux:",
     fence(installCommand),
     platformSupport,
     `For Windows, use the PowerShell steps in ${new URL("/docs.md", site.origin).href}.`,

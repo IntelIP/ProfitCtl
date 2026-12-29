@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5]
+
+### Added
+
+- npm packages for `npm install -g profitctl`, `pnpm add -g profitctl` and `bun add -g profitctl`, with one download per platform.
+- `profitctl skill install` adds the agent skill to Codex and Claude Code after any install method.
+- A short install address: `curl -fsSL https://profitctl.com/install.sh | bash`.
+
+### Changed
+
+- npm packages replace the all-platform Bun tarball.
+
+### Fixed
+
+- Upgrading with `install.sh` on a Mac could leave a program that macOS killed on launch.
+
 ## [0.1.4]
 
 ### Added
@@ -22,8 +38,6 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- npm packages for `npm install -g profitctl`, `pnpm add -g profitctl` and `bun add -g profitctl`, with one download per platform.
-- `profitctl skill install` adds the agent skill to Codex and Claude Code after any install method.
 - CI verification and release/deploy scripts.
 - `profitctl detect` command for scanner/LLM analysis output.
 - OSS baseline docs and governance files.

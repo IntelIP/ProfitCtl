@@ -1,6 +1,6 @@
 export const site = {
   name: "ProfitCtl",
-  version: "v0.1.4",
+  version: "v0.1.5",
   origin: import.meta.env.PUBLIC_SITE_ORIGIN || "https://profitctl.com",
   repo: import.meta.env.PUBLIC_REPO_URL || "https://github.com/IntelIP/ProfitCtl",
   tagline: "Know your AI costs before you ship",
@@ -14,6 +14,8 @@ const v = site.version;
 export const platformSupport = "Installed and tested on macOS and Linux. We have not tested the Windows steps yet.";
 
 const raw = `https://raw.githubusercontent.com/IntelIP/ProfitCtl/${v}`;
+
+export const npmInstall = "npm install -g profitctl";
 
 export const installCommand = `curl -fsSL ${site.origin}/install.sh | bash`;
 export const pinnedInstall = `curl -fsSL ${site.origin}/install.sh | PROFITCTL_VERSION=${v} bash`;
@@ -97,8 +99,9 @@ export const windowsSkillCopy = [
 export const mcpRegistration = [
   'decision_workspace="$HOME/profitctl-workspace"',
   'mkdir -p "$decision_workspace"',
-  'codex mcp add profitctl -- "$HOME/.local/bin/profitctl" mcp --decisions --workspace-root "$decision_workspace"',
-  'claude mcp add --scope local profitctl -- "$HOME/.local/bin/profitctl" mcp --decisions --workspace-root "$decision_workspace"',
+  'export PATH="$HOME/.local/bin:$PATH"',
+  'codex mcp add profitctl -- "$(command -v profitctl)" mcp --decisions --workspace-root "$decision_workspace"',
+  'claude mcp add --scope local profitctl -- "$(command -v profitctl)" mcp --decisions --workspace-root "$decision_workspace"',
 ].join("\n");
 
 export const windowsMcpRegistration = [

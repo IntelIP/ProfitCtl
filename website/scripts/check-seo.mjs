@@ -50,7 +50,7 @@ assert.ok(llms.includes(new URL("/llms-full.txt", origin).href), "llms.txt must 
 assert.ok(homeMd.startsWith("# ProfitCtl") && docsMd.startsWith("# ProfitCtl documentation"));
 assert.ok(llmsFull.includes(homeMd) && llmsFull.includes(docsMd), "llms-full.txt must include both pages");
 assert.ok(html.includes("Set up ProfitCtl with your agent") && html.includes("Copies a setup prompt for your AI coding tool"), "Missing the agent setup button");
-assert.ok(html.includes(`Set up ProfitCtl v0.1.4 on my machine by following ${new URL("llms.txt", origin).href}.`), "Missing the agent setup prompt");
+assert.ok(html.includes(`Set up ProfitCtl v0.1.5 on my machine by following ${new URL("llms.txt", origin).href}.`), "Missing the agent setup prompt");
 assert.ok(robots.includes(`Sitemap: ${new URL("sitemap.xml", origin)}`));
 assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
 // Every sitemap entry must be a page that is actually built, so parked pages cannot linger as dead links.
@@ -158,18 +158,19 @@ assert.ok(!/paid lookup/i.test(html + docsHtml + llms + homeMd + docsMd), "The e
 for (const [name, body] of [["Docs", docsHtml], ["llms.txt", llms], ["Homepage Markdown", homeMd], ["Docs Markdown", docsMd]]) assert.ok(body.includes("Installed and tested on macOS and Linux."), `${name} must say which platforms are tested`);
 const compare = "profitctl compare baseline.yml growth.yml optimized.yml";
 for (const [name, body] of [["Docs", docsHtml], ["Docs Markdown", docsMd], ["llms.txt", llms]]) {
-  for (const fact of ["66.50%", "-29.50%", "60.50%", compare, "not a broken install", "curl -fsSL https://profitctl.com/install.sh | bash", "profitctl_v0.1.4_windows_amd64.zip", "Get-FileHash", "Expand-Archive", "SHA256SUMS", "codex mcp add profitctl", "claude mcp add --scope local profitctl", "codex mcp list", "claude mcp list", "--skill-client", ".profitctl.tmp", "Op Marg", "no Windows ARM download"]) {
+  for (const fact of ["66.50%", "-29.50%", "60.50%", compare, "not a broken install", "curl -fsSL https://profitctl.com/install.sh | bash", "profitctl_v0.1.5_windows_amd64.zip", "Get-FileHash", "Expand-Archive", "SHA256SUMS", "codex mcp add profitctl", "claude mcp add --scope local profitctl", "codex mcp list", "claude mcp list", ".profitctl.tmp", "Op Marg", "no Windows ARM download"]) {
     assert.ok(body.includes(fact), `${name} is missing: ${fact}`);
   }
   assert.ok(!body.includes("<tag>") && !body.includes("&lt;tag&gt;") && !body.includes("decision read ID"), `${name} must not print a placeholder an agent could paste`);
   assert.ok(!body.includes("/ProfitCtl/main/scripts/install.sh"), `${name} must use the short install address`);
 }
+for (const [name, body] of [["Docs", docsHtml], ["Docs Markdown", docsMd], ["Homepage Markdown", homeMd]]) for (const command of ["npm install -g profitctl", "profitctl skill install"]) assert.ok(body.includes(command), `${name} is missing: ${command}`);
 assert.equal(await readFile(new URL("install.sh", output), "utf8"), await readFile(new URL("../../scripts/install.sh", import.meta.url), "utf8"), "/install.sh must be the tested installer");
 for (const command of ["& $profitctl compare baseline.yml growth.yml optimized.yml", "& $profitctl validate -f baseline.yml", "codex mcp add profitctl -- $profitctl mcp --decisions --workspace-root $decision_workspace", "$HOME\\.agents\\skills\\profitctl-cost-aware", "profitctl decision list --workspace", "invalid decision ID", "echo $?", "$LASTEXITCODE"]) {
   assert.ok(docsMd.includes(command), `Docs Markdown is missing: ${command}`);
 }
 assert.equal(await readFile(new URL("docs/index.md", output), "utf8"), docsMd, "/docs/index.md must match /docs.md");
-for (const command of ["curl -fsSL https://profitctl.com/install.sh | bash", "--skill-client both", "profitctl compare baseline.yml growth.yml --markdown"]) assert.ok(homeMd.includes(command), `Homepage is missing: ${command}`);
+for (const command of ["curl -fsSL https://profitctl.com/install.sh | bash", "npm install -g profitctl && profitctl skill install", "profitctl compare baseline.yml growth.yml --markdown"]) assert.ok(homeMd.includes(command), `Homepage is missing: ${command}`);
 const surfaceCommands = [...homeMd.split("## Runs where you already build")[1].split("## Questions")[0].matchAll(/```sh\n([\s\S]*?)\n```/g)].map((match) => match[1]);
 assert.equal(surfaceCommands.length, 3, "Homepage must show three tabs with a command each");
 assert.ok(surfaceCommands.every((command) => !command.includes("\n")), "Each homepage tab shows one command; longer steps belong in the docs");
