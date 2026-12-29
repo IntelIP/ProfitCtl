@@ -5,7 +5,7 @@ import NumberFlow from "@number-flow/react";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { trackCampaignAction } from "@/scripts/campaign-measurement";
+import { trackAction } from "@/scripts/analytics";
 import { riverMedia } from "@/lib/river";
 import { calculateExample, exampleMarginTarget as target, exampleRequestCost, money } from "@/scripts/demo";
 
@@ -38,8 +38,7 @@ export default function Calculator() {
   function update(nextStage: string, nextPrice: number) {
     setStageId(nextStage);
     setPrice(nextPrice);
-    trackCampaignAction("demo_started");
-    trackCampaignAction("comparison_completed");
+    trackAction("calculator_used");
   }
 
   const [lead, body] = result.passes

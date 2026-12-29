@@ -10,7 +10,7 @@ const repository = join(root, "..");
 const shipped = [
   "react", "react-dom", "@base-ui/react", "motion", "@number-flow/react", "lucide-react",
   "@paper-design/shaders-react", "@fontsource-variable/instrument-sans", "@fontsource-variable/geist-mono",
-  "tailwindcss", "tw-animate-css", "clsx", "tailwind-merge", "class-variance-authority", "astro",
+  "tailwindcss", "tw-animate-css", "clsx", "tailwind-merge", "class-variance-authority", "astro", "posthog-js",
 ];
 // Build tools whose own dependency trees are not shipped.
 const shallow = new Set(["astro", "tailwindcss", "tw-animate-css"]);

@@ -1,5 +1,5 @@
 import { terminalStory } from "./terminal-story";
-import { trackCampaignAction } from "./campaign-measurement";
+import { trackAction } from "./analytics";
 
 export function initializeTerminalDemo() {
   const root = document.querySelector<HTMLElement>("[data-terminal-demo]");
@@ -130,7 +130,7 @@ export function initializeTerminalDemo() {
         const marginFailed = step.args[0] === "simulate" && result.exitCode === 1;
         root!.dataset.state = marginFailed ? "risk" : "pass";
         status.textContent = marginFailed ? "Margin target failed" : step.args[0] === "compare" ? "Comparison complete" : "Command complete";
-        if (userInitiated && step.args[0] === "compare") trackCampaignAction("example_comparison_completed");
+        if (userInitiated && step.args[0] === "compare") trackAction("terminal_demo_completed");
         if (singleStep || reducedMotion.matches) { completed = true; controller = undefined; update(); return; }
         await wait(index === 3 ? 8000 : 5500, signal);
         index++;
@@ -157,7 +157,7 @@ export function initializeTerminalDemo() {
     visible = true;
     root!.dataset.cycles = "0";
     update();
-    if (userInitiated) trackCampaignAction("demo_started");
+    if (userInitiated) trackAction("terminal_demo_started");
     void run(index, controller.signal, singleStep, userInitiated);
   }
   steps.forEach((button, index) => button.addEventListener("click", (event) => launch(index, true, event.isTrusted)));

@@ -14,13 +14,12 @@ function fail(message) {
 
 function findProgram() {
   const target = nativeTarget();
-  const program = `profitctl${target.extension}`;
   // A source checkout runs the program from `npm run build:native`.
-  const local = fileURLToPath(new URL(`../native/${program}`, import.meta.url));
+  const local = fileURLToPath(new URL("../native/profitctl", import.meta.url));
   if (existsSync(local)) return local;
   try {
     const manifest = createRequire(import.meta.url).resolve(`${target.package}/package.json`);
-    return join(dirname(manifest), "bin", program);
+    return join(dirname(manifest), "bin", "profitctl");
   } catch {
     throw new Error(`ProfitCtl could not find ${target.package}. Reinstall ProfitCtl without --omit=optional or --no-optional.`);
   }

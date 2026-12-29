@@ -2,6 +2,7 @@ import { CopyIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { trackAction } from "@/scripts/analytics";
 
 export default function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -17,6 +18,7 @@ export default function CopyButton({ text, label }: { text: string; label: strin
     try {
       await navigator.clipboard.writeText(text);
       setState("copied");
+      trackAction("command_copied");
     } catch {
       setState("failed");
     }

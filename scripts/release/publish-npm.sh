@@ -27,7 +27,7 @@ publish() {
 }
 
 # The launcher goes last, so nobody can install it before its programs exist.
-for platform in darwin-arm64 darwin-x64 linux-arm64 linux-x64 win32-x64; do
+for platform in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
   publish "profitctl-${platform}" "${PACKAGES}/profitctl-${platform}-${VERSION}.tgz"
 done
 publish profitctl "${PACKAGES}/profitctl-${VERSION}.tgz"

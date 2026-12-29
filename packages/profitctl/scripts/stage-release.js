@@ -19,13 +19,9 @@ for (const target of nativeTargets) {
   const programs = join(directory, "bin");
   mkdirSync(programs, { recursive: true });
   const root = `profitctl_${tag}_${target.archive}`;
-  const names = ["profitctl", "profitctl-standards"].map((name) => name + target.extension);
+  const names = ["profitctl", "profitctl-standards"];
   const members = names.map((name) => `${root}/${name}`);
-  if (target.os === "win32") {
-    execFileSync("unzip", ["-qj", join(releaseDirectory, `${root}.zip`), ...members, "-d", programs]);
-  } else {
-    execFileSync("tar", ["-xzf", join(releaseDirectory, `${root}.tar.gz`), "-C", programs, "--strip-components=1", ...members]);
-  }
+  execFileSync("tar", ["-xzf", join(releaseDirectory, `${root}.tar.gz`), "-C", programs, "--strip-components=1", ...members]);
   for (const name of names) chmodSync(join(programs, name), 0o755);
   cpSync(license, join(directory, "LICENSE"));
   writeFileSync(join(directory, "README.md"), `# ${target.package}\n\nThe ${target.os} ${target.cpu} program for [ProfitCtl](https://www.npmjs.com/package/profitctl). Install \`profitctl\` instead of this package.\n`);
