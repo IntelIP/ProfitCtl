@@ -29,7 +29,20 @@ go_checks() {
   test "$("$work/go-bin/profitctl" --version)" = "profitctl dev"
 }
 
+# Cloudflare's build machines have no root user to install packages with. This unpacks
+# Ubuntu's own, whose signatures apt has checked, in a folder of ours.
+unpack() {
+  local dir apt deb
+  dir=$(mktemp -d)
+  mkdir -p "$dir"/{lists,archives}/partial "$dir/debs" "$dir/root"
+  apt=(apt-get -qq -o "Dir::State::Lists=$dir/lists" -o "Dir::Cache=$dir" -o "Dir::Cache::Archives=$dir/archives")
+  "${apt[@]}" update && (cd "$dir/debs" && "${apt[@]}" download "$@") || return
+  for deb in "$dir"/debs/*.deb; do dpkg-deb -x "$deb" "$dir/root" || return; done
+  export PATH="$PATH:$dir/root/usr/bin"
+}
+
 install_checks() {
+  if [ "${WORKERS_CI:-}" = 1 ]; then unpack zip; fi
   local tag=v0.0.0-ci root=$PWD dist file archive
   dist=dist/$tag
   bash -n scripts/install.sh
