@@ -1,0 +1,50 @@
+# Publish a finished GitHub release to npm. Run it by hand after a release is out.
+# npm trusts this workflow by file name, so there is no npm token to store.
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v0.1.5
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Download and verify the signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/release/install-tool.sh cosign "${RUNNER_TEMP}/tools"
+          PATH="${RUNNER_TEMP}/tools:${PATH}" bash scripts/release/download-release.sh "${TAG}"
+
+      - name: Build and test the npm packages
+        run: |
+          bash scripts/release/prepare-npm-packages.sh "${TAG}"
+          node scripts/release/smoke-npm-packages.mjs "dist/${TAG}/npm" npm
+
+      - name: Publish
+        run: bash scripts/release/publish-npm.sh "${TAG}"

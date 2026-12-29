@@ -1,34 +1,16 @@
-import { chmodSync, mkdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { nativeTarget } from "../lib/platform.js";
 
-const packageRoot = fileURLToPath(new URL("../", import.meta.url));
-const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const target = nativeTarget();
-const outputDirectory = join(packageRoot, "native", target.directory);
-const output = join(outputDirectory, target.executable);
+const output = fileURLToPath(new URL("../native/", import.meta.url));
+const repository = fileURLToPath(new URL("../../../", import.meta.url));
+const { extension } = nativeTarget();
 
-mkdirSync(outputDirectory, { recursive: true });
-
-const result = spawnSync(
-  "go",
-  ["build", "-trimpath", "-o", output, "."],
-  { cwd: repositoryRoot, stdio: "inherit" },
-);
-
-if (result.error) {
-  console.error(result.error.message);
-  process.exit(1);
+for (const [name, source] of [["profitctl", "."], ["profitctl-standards", "./scripts/judge_cost_standards.go"]]) {
+  const file = join(output, name + extension);
+  const result = spawnSync("go", ["build", "-trimpath", "-o", file, source], { cwd: repository, stdio: "inherit" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+  console.log(`Built ${file}`);
 }
-
-if (result.status !== 0) {
-  process.exit(result.status ?? 1);
-}
-
-if (process.platform !== "win32") {
-  chmodSync(output, 0o755);
-}
-
-console.log(`Built ${output}`);

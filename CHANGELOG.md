@@ -22,6 +22,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- npm packages for `npm install -g profitctl`, `pnpm add -g profitctl` and `bun add -g profitctl`, with one download per platform.
+- `profitctl skill install` adds the agent skill to Codex and Claude Code after any install method.
 - CI verification and release/deploy scripts.
 - `profitctl detect` command for scanner/LLM analysis output.
 - OSS baseline docs and governance files.
