@@ -1,4 +1,4 @@
-import { installCommand, installer, site } from "./site";
+import { npmInstall, site } from "./site";
 
 const blob = (path: string) => `${site.repo}/blob/${site.version}/${path}`;
 
@@ -53,17 +53,17 @@ export const surfaces = [
     id: "cli",
     label: "Terminal",
     title: "Install it with one command",
-    detail: "No account or API key. The installer checks the download and puts ProfitCtl in ~/.local/bin.",
-    where: "Mac or Linux",
-    command: installCommand,
+    detail: "Works with pnpm and Bun too. No account or API key. If you don't use Node.js, the docs have a one-line installer.",
+    where: "npm",
+    command: npmInstall,
   },
   {
     id: "agent",
     label: "Agents",
     title: "Let your coding agent check costs",
     detail: "This installs ProfitCtl and teaches Codex and Claude Code when to use it. Then ask your agent to compare a feature, price or contract.",
-    where: "Mac or Linux",
-    command: installer("both"),
+    where: "npm",
+    command: `${npmInstall} && profitctl skill install`,
   },
   {
     id: "ci",

@@ -51,7 +51,7 @@ cd ProfitCtl
 go run . compare examples/hybrid_steady_profit.yml examples/hybrid_profit.yml
 ```
 
-You will see revenue, recurring revenue, fees, booked and operating margins, cost per user, covenant results, and the leaders for each metric. For the signed release binary (`v0.1.4`) and Bun package, see the [Install Guide](./docs/INSTALL.md).
+You will see revenue, recurring revenue, fees, booked and operating margins, cost per user, covenant results, and the leaders for each metric. For the signed release binary (`v0.1.5`) and npm package, see the [Install Guide](./docs/INSTALL.md).
 
 ## Use it where your team makes decisions
 
@@ -62,7 +62,7 @@ You will see revenue, recurring revenue, fees, booked and operating margins, cos
 | CI checks | [Cost model standards](./docs/cost-model-standards.md) |
 | Scenario examples | [Benchmark scenarios](./benchmark_scenarios/README.md) |
 
-The `v0.1.4` release includes local decision history and an opt-in stdio MCP interface. Website examples use fictional scenarios and sample costs.
+The `v0.1.5` release includes local decision history and an opt-in stdio MCP interface. Website examples use fictional scenarios and sample costs.
 
 ## Production economics planning
 

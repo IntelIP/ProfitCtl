@@ -1,6 +1,6 @@
 {
   "name": "profitctl",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Know your AI costs before you ship. Compare pricing, usage and infrastructure choices from the command line.",
   "license": "MIT",

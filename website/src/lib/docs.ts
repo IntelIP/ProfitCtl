@@ -1,4 +1,4 @@
-import { decisionList, firstComparison, installCommand, installer, mcpRegistration, pathSetup, pinnedInstall, platformSupport, repairInstall, site, unixValidate, windowsDecisionList, windowsFirstComparison, windowsInstall, windowsMcpRegistration, windowsSkillCopy, windowsValidate } from "./site";
+import { decisionList, firstComparison, installCommand, mcpRegistration, npmInstall, pathSetup, pinnedInstall, platformSupport, repairInstall, site, unixValidate, windowsDecisionList, windowsFirstComparison, windowsInstall, windowsMcpRegistration, windowsSkillCopy, windowsValidate } from "./site";
 
 export type Block = { p: string } | { code: string; lang?: string } | { list: string[] } | { link: [string, string] } | { prompt: true } | { windows: Block[] };
 export type Section = { id: string; title: string; nav?: string; blocks: Block[] };
@@ -14,7 +14,9 @@ export const docs: Section[] = [
       { p: "Copy the setup prompt into Claude Code, Codex, Grok or another coding agent. It installs ProfitCtl, connects it to your agent and runs a first comparison." },
       { prompt: true },
       { p: platformSupport },
-      { p: "Or install it yourself on macOS or Linux:" },
+      { p: "Or install it yourself with npm. It needs Node.js 18 or later:" },
+      { code: `${npmInstall}\nprofitctl --version` },
+      { p: "`pnpm add -g profitctl` and `bun add -g profitctl` work too. Without Node.js, use the installer on macOS or Linux:" },
       { code: `${installCommand}\n~/.local/bin/profitctl --version` },
       { p: `Expect \`profitctl ${v}\` or newer. The installer verifies the download against the release checksums and puts ProfitCtl in \`~/.local/bin\`. It does not change your PATH, so add that folder:` },
       { code: pathSetup },
@@ -54,8 +56,8 @@ export const docs: Section[] = [
     title: "Connect Codex and Claude Code",
     nav: "Connect your agent",
     blocks: [
-      { p: "The setup prompt does this for you. To do it by hand, start with the skill, a short instruction file that tells your agent how to use ProfitCtl. The installer adds it for Codex. To add it for Claude Code too, run this. `--skill-client` takes `codex`, `claude`, `both` or `none`." },
-      { code: installer("both") },
+      { p: "The setup prompt does this for you. To do it by hand, start with the skill, a short instruction file that tells your agent how to use ProfitCtl. This adds it to both. For only one of them, add `--client codex` or `--client claude`." },
+      { code: "profitctl skill install" },
       { p: "Then register ProfitCtl. Run only the line for your client, and run the Claude Code line from your project folder." },
       { code: mcpRegistration },
       { p: "Check it with `codex mcp list` or `claude mcp list`, then start a new session. Ask your agent to compare a feature, price or contract and save the decision." },
@@ -106,7 +108,7 @@ export const docs: Section[] = [
     id: "upgrade",
     title: "Upgrade or reinstall",
     blocks: [
-      { p: "Run the install command again. It installs the newest release and leaves your files untouched. To choose a release, name its tag:" },
+      { p: "With npm, run `npm install -g profitctl@latest`. With the installer, run its command again. Both leave your files untouched. Then run `profitctl skill install` to update the skill. To choose a release with the installer, name its tag:" },
       { code: `${pinnedInstall}\n~/.local/bin/profitctl --version` },
       { windows: [{ p: "Run the Windows install block again, then copy the skill folders again." }] },
     ],
