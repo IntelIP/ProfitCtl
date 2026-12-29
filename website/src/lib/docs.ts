@@ -1,4 +1,4 @@
-import { decisionList, firstComparison, installCommand, installer, mcpRegistration, pathSetup, platformSupport, repairInstall, site, unixValidate, windowsDecisionList, windowsFirstComparison, windowsInstall, windowsMcpRegistration, windowsSkillCopy, windowsValidate } from "./site";
+import { decisionList, firstComparison, installCommand, installer, mcpRegistration, pathSetup, pinnedInstall, platformSupport, repairInstall, site, unixValidate, windowsDecisionList, windowsFirstComparison, windowsInstall, windowsMcpRegistration, windowsSkillCopy, windowsValidate } from "./site";
 
 export type Block = { p: string } | { code: string; lang?: string } | { list: string[] } | { link: [string, string] } | { prompt: true } | { windows: Block[] };
 export type Section = { id: string; title: string; nav?: string; blocks: Block[] };
@@ -16,7 +16,7 @@ export const docs: Section[] = [
       { p: platformSupport },
       { p: "Or install it yourself on macOS or Linux:" },
       { code: `${installCommand}\n~/.local/bin/profitctl --version` },
-      { p: `Expect \`profitctl ${v}\`. The installer verifies the download against the release checksums and puts ProfitCtl in \`~/.local/bin\`. It does not change your PATH, so add that folder:` },
+      { p: `Expect \`profitctl ${v}\` or newer. The installer verifies the download against the release checksums and puts ProfitCtl in \`~/.local/bin\`. It does not change your PATH, so add that folder:` },
       { code: pathSetup },
       { p: "To keep it, add the export line to your shell profile. On a Mac, that is usually `~/.zshrc`." },
       { windows: [
@@ -106,8 +106,8 @@ export const docs: Section[] = [
     id: "upgrade",
     title: "Upgrade or reinstall",
     blocks: [
-      { p: `This reinstalls \`${v}\` and leaves your files untouched. For another release, replace both \`${v}\` values with its tag.` },
-      { code: `${installCommand}\n~/.local/bin/profitctl --version` },
+      { p: "Run the install command again. It installs the newest release and leaves your files untouched. To choose a release, name its tag:" },
+      { code: `${pinnedInstall}\n~/.local/bin/profitctl --version` },
       { windows: [{ p: "Run the Windows install block again, then copy the skill folders again." }] },
     ],
   },

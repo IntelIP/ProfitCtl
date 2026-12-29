@@ -30,7 +30,7 @@ assert.ok(llms.includes(`Base URL: ${new URL("/", origin).href}`), "llms.txt mus
 assert.ok(llms.includes("A free local command-line tool for builders shipping AI products"), "llms.txt must name the free local command-line tool");
 assert.ok(!llms.includes("YAML scenario") && !llms.includes("stdio MCP"), "llms.txt must describe the product in plain language");
 assert.ok(html.includes("Know your AI costs before you ship"), "Homepage headline missing");
-for (const step of ["### Set up ProfitCtl", "PROFITCTL_VERSION=v0.1.4", "--skill-client codex", "--skill-client claude", "codex mcp add profitctl", "claude mcp add", "profitctl compare baseline.yml growth.yml optimized.yml", "66.50%", "-29.50%", "60.50%"]) {
+for (const step of ["### Set up ProfitCtl", "curl -fsSL https://profitctl.com/install.sh | bash", "--skill-client codex", "--skill-client claude", "codex mcp add profitctl", "claude mcp add", "profitctl compare baseline.yml growth.yml optimized.yml", "66.50%", "-29.50%", "60.50%"]) {
   assert.ok(llms.includes(step), `llms.txt setup is missing: ${step}`);
 }
 assert.ok(!/^## Set up ProfitCtl$/m.test(llms), "llms.txt H2 sections must be file lists, so setup stays in the preamble");
@@ -155,21 +155,25 @@ for (const id of ["calculator", "demo", "use-cases", "surfaces", "faq"]) assert.
 assert.ok(html.includes("Baseline 66.5%. Growth −29.5%. Lower cost 60.5%."), "Homepage demo must open on the comparison result");
 assert.ok(!homepageCopy.includes("gross margin"), "Calculator must use the same operating-margin label as the CLI");
 assert.ok(!/paid lookup/i.test(html + docsHtml + llms + homeMd + docsMd), "The example is web research everywhere");
-for (const [name, body] of [["Homepage", html], ["Docs", docsHtml], ["llms.txt", llms], ["Homepage Markdown", homeMd], ["Docs Markdown", docsMd]]) assert.ok(body.includes("Installed and tested on macOS and Linux."), `${name} must say which platforms are tested`);
+for (const [name, body] of [["Docs", docsHtml], ["llms.txt", llms], ["Homepage Markdown", homeMd], ["Docs Markdown", docsMd]]) assert.ok(body.includes("Installed and tested on macOS and Linux."), `${name} must say which platforms are tested`);
 const compare = "profitctl compare baseline.yml growth.yml optimized.yml";
 for (const [name, body] of [["Docs", docsHtml], ["Docs Markdown", docsMd], ["llms.txt", llms]]) {
-  for (const fact of ["66.50%", "-29.50%", "60.50%", compare, "not a broken install", "PROFITCTL_VERSION=v0.1.4", "profitctl_v0.1.4_windows_amd64.zip", "Get-FileHash", "Expand-Archive", "SHA256SUMS", "codex mcp add profitctl", "claude mcp add --scope local profitctl", "codex mcp list", "claude mcp list", "--skill-client", ".profitctl.tmp", "Op Marg", "no Windows ARM download"]) {
+  for (const fact of ["66.50%", "-29.50%", "60.50%", compare, "not a broken install", "curl -fsSL https://profitctl.com/install.sh | bash", "profitctl_v0.1.4_windows_amd64.zip", "Get-FileHash", "Expand-Archive", "SHA256SUMS", "codex mcp add profitctl", "claude mcp add --scope local profitctl", "codex mcp list", "claude mcp list", "--skill-client", ".profitctl.tmp", "Op Marg", "no Windows ARM download"]) {
     assert.ok(body.includes(fact), `${name} is missing: ${fact}`);
   }
   assert.ok(!body.includes("<tag>") && !body.includes("&lt;tag&gt;") && !body.includes("decision read ID"), `${name} must not print a placeholder an agent could paste`);
-  assert.ok(!body.includes("/ProfitCtl/main/scripts/install.sh"), `${name} must install from the pinned tag`);
+  assert.ok(!body.includes("/ProfitCtl/main/scripts/install.sh"), `${name} must use the short install address`);
 }
+assert.equal(await readFile(new URL("install.sh", output), "utf8"), await readFile(new URL("../../scripts/install.sh", import.meta.url), "utf8"), "/install.sh must be the tested installer");
 for (const command of ["& $profitctl compare baseline.yml growth.yml optimized.yml", "& $profitctl validate -f baseline.yml", "codex mcp add profitctl -- $profitctl mcp --decisions --workspace-root $decision_workspace", "$HOME\\.agents\\skills\\profitctl-cost-aware", "profitctl decision list --workspace", "invalid decision ID", "echo $?", "$LASTEXITCODE"]) {
   assert.ok(docsMd.includes(command), `Docs Markdown is missing: ${command}`);
 }
 assert.equal(await readFile(new URL("docs/index.md", output), "utf8"), docsMd, "/docs/index.md must match /docs.md");
-assert.ok(html.includes("curl -fsSLO") && html.includes(compare), "Homepage commands must download the example files before comparing them");
-assert.ok(html.includes("$HOME/profitctl-workspace") && docsHtml.includes("$HOME/profitctl-workspace"), "Homepage and docs must use the same workspace");
+for (const command of ["curl -fsSL https://profitctl.com/install.sh | bash", "--skill-client both", "profitctl compare baseline.yml growth.yml --markdown"]) assert.ok(homeMd.includes(command), `Homepage is missing: ${command}`);
+const surfaceCommands = [...homeMd.split("## Runs where you already build")[1].split("## Questions")[0].matchAll(/```sh\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+assert.equal(surfaceCommands.length, 3, "Homepage must show three tabs with a command each");
+assert.ok(surfaceCommands.every((command) => !command.includes("\n")), "Each homepage tab shows one command; longer steps belong in the docs");
+assert.ok(docsHtml.includes("$HOME/profitctl-workspace"), "Docs must use the shared workspace");
 assert.ok(pages.get("/terms/").includes("does not relicense the website"), "Terms must separate the software license from website copyright");
 assert.equal(schema.copyrightYear, 2026, "SoftwareApplication schema must name the copyright year");
 assert.equal(siteSchema?.copyrightYear, 2026, "WebSite schema must name the copyright year");

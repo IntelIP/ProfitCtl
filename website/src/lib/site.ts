@@ -15,7 +15,8 @@ export const platformSupport = "Installed and tested on macOS and Linux. We have
 
 const raw = `https://raw.githubusercontent.com/IntelIP/ProfitCtl/${v}`;
 
-export const installCommand = `curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/${v}/scripts/install.sh | PROFITCTL_VERSION=${v} bash`;
+export const installCommand = `curl -fsSL ${site.origin}/install.sh | bash`;
+export const pinnedInstall = `curl -fsSL ${site.origin}/install.sh | PROFITCTL_VERSION=${v} bash`;
 
 /** The installer flag that puts the skill in the client running the setup. */
 export const installer = (client: "codex" | "claude" | "both" | "none") => `${installCommand} -s -- --skill-client ${client}`;
@@ -28,11 +29,6 @@ export const firstComparison = [
   `curl -fsSLO ${raw}/examples/website_demo/optimized.yml`,
   "profitctl compare baseline.yml growth.yml optimized.yml",
 ].join("\n");
-
-export const firstComparisonMarkdown = firstComparison.replace(
-  "profitctl compare baseline.yml growth.yml optimized.yml",
-  "profitctl compare baseline.yml growth.yml optimized.yml --markdown",
-);
 
 export const windowsInstall = [
   '$downloads = Join-Path $HOME "Downloads"',
@@ -121,7 +117,7 @@ export const setupPrompt = `Set up ProfitCtl ${v} on my machine by following ${s
 
 Ask me before you install software or change my agent configuration. Then do this:
 
-1. If "$HOME/.local/bin/profitctl" --version already prints profitctl ${v}, skip the install because it is already installed. Otherwise run this command, with --skill-client codex in Codex, claude in Claude Code, or none in any other agent.
+1. If "$HOME/.local/bin/profitctl" --version already prints profitctl ${v} or newer, skip the install because it is already installed. Otherwise run this command, with --skill-client codex in Codex, claude in Claude Code, or none in any other agent.
 ${indent(installer("codex"))}
    "$HOME/.local/bin/profitctl" --version
    On a Mac, if the version check says killed or prints nothing, replace the file with a fresh copy and check again:

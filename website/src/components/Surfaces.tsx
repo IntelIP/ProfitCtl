@@ -2,7 +2,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CopyButton from "./CopyButton";
 
-type Surface = { id: string; label: string; title: string; detail: string; command: string };
+type Surface = { id: string; label: string; title: string; detail: string; where: string; command: string };
 
 function Command({ text }: { text: string }) {
   return text.split(/(?<=[\/\\-])/).map((part, index) => (
@@ -10,14 +10,14 @@ function Command({ text }: { text: string }) {
   ));
 }
 
-function CommandBlock({ text, label }: { text: string; label: string }) {
+function CommandBlock({ text, label, paste }: { text: string; label: string; paste: boolean }) {
   return (
     <div className="dark flex min-w-0 flex-col gap-3 overflow-x-auto rounded-xl border bg-background p-4 text-foreground">
       <p className="text-caption text-muted-foreground">{label}</p>
       <pre className="min-w-0 font-mono text-code whitespace-pre-wrap"><code><Command text={text} /></code></pre>
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-1.5 text-caption text-muted-foreground">Paste, then press <Kbd>Enter</Kbd></span>
-        <CopyButton text={text} label={`Copy the ${label} command`} />
+        {paste ? <span className="flex items-center gap-1.5 text-caption text-muted-foreground">Paste, then press <Kbd>Enter</Kbd></span> : <span />}
+        <CopyButton text={text} label="Copy the command" />
       </div>
     </div>
   );
@@ -35,7 +35,7 @@ export default function Surfaces({ items }: { items: Surface[] }) {
             <h3 className="text-title">{item.title}</h3>
             <p className="text-reading text-muted-foreground">{item.detail}</p>
           </div>
-          <CommandBlock text={item.command} label="Mac or Linux" />
+          <CommandBlock text={item.command} label={item.where} paste={item.id !== "ci"} />
         </TabsContent>
       ))}
     </Tabs>

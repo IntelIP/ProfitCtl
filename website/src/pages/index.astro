@@ -6,7 +6,6 @@ import Surfaces from "../components/Surfaces";
 import TerminalDemo from "../components/TerminalDemo.astro";
 import ProductLayout from "../layouts/ProductLayout.astro";
 import { evidence, faqs, surfaces, useCases } from "../lib/content";
-import { platformSupport } from "../lib/site";
 import { calculateExample, exampleMarginTarget, money, percent } from "../scripts/demo";
 
 const example = calculateExample({ users: 1000, requests: 60, price: 20 });
@@ -105,7 +104,6 @@ const shell = "mx-auto max-w-page px-(--page-gutter) py-16 shell-expanded:py-24"
   <section id="surfaces" class:list={[shell, "min-w-0"]}>
     <h2 class="mb-8 max-w-2xl text-section">Runs where you already build.</h2>
     <Surfaces client:visible items={surfaces} />
-    <p class="mt-6 text-body text-muted-foreground">{platformSupport}</p>
   </section>
 
   <section id="faq" class="bg-muted">

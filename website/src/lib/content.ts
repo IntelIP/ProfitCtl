@@ -1,4 +1,4 @@
-import { firstComparison, firstComparisonMarkdown, mcpRegistration, site } from "./site";
+import { installCommand, installer, site } from "./site";
 
 const blob = (path: string) => `${site.repo}/blob/${site.version}/${path}`;
 
@@ -52,23 +52,26 @@ export const surfaces = [
   {
     id: "cli",
     label: "Terminal",
-    title: "Run it on your machine",
-    detail: "Compare three example files. No account or API key. Growth misses the 60% target, so the command exits with code 1.",
-    command: firstComparison,
+    title: "Install it with one command",
+    detail: "No account or API key. The installer checks the download and puts ProfitCtl in ~/.local/bin.",
+    where: "Mac or Linux",
+    command: installCommand,
   },
   {
     id: "agent",
     label: "Agents",
     title: "Let your coding agent check costs",
-    detail: "Connect Codex or Claude Code, then ask it to compare a feature, price or contract. Decisions are saved on your machine.",
-    command: mcpRegistration,
+    detail: "This installs ProfitCtl and teaches Codex and Claude Code when to use it. Then ask your agent to compare a feature, price or contract.",
+    where: "Mac or Linux",
+    command: installer("both"),
   },
   {
     id: "ci",
     label: "Pull requests",
     title: "Fail a pull request that misses the target",
-    detail: "The same command exits with code 1 when an option breaks its limit, so the check fails. It prints a Markdown table for the review.",
-    command: firstComparisonMarkdown,
+    detail: "Compare the files that describe your product today and after the change. The command exits with code 1 when either breaks its limit, and prints a Markdown table for the review.",
+    where: "In your CI job",
+    command: "profitctl compare baseline.yml growth.yml --markdown",
   },
 ];
 

@@ -19,7 +19,7 @@ You describe usage, pricing and costs in a file, then compare options to see rev
 
 Ask the user before installing software or changing their client configuration. ${platformSupport}
 
-1. If \`"$HOME/.local/bin/profitctl" --version\` already prints \`profitctl ${v}\`, it is already installed, so skip this step. Otherwise run one line on macOS or Linux. \`--skill-client\` installs a short instruction file for that agent.
+1. If \`"$HOME/.local/bin/profitctl" --version\` already prints \`profitctl ${v}\` or newer, it is already installed, so skip this step. Otherwise run one line on macOS or Linux. \`--skill-client\` installs a short instruction file for that agent.
 
 \`\`\`sh
 # Codex
@@ -31,7 +31,7 @@ ${installer("none")}
 "$HOME/.local/bin/profitctl" --version
 \`\`\`
 
-Expect \`profitctl ${v}\`. The installer does not change PATH. If \`profitctl\` is not found, run \`export PATH="$HOME/.local/bin:$PATH"\`. On a Mac, if the version check says \`killed\` or prints nothing, replace the file with a fresh copy: \`${repairInstall}\`.
+Expect \`profitctl ${v}\` or newer. The installer does not change PATH. If \`profitctl\` is not found, run \`export PATH="$HOME/.local/bin:$PATH"\`. On a Mac, if the version check says \`killed\` or prints nothing, replace the file with a fresh copy: \`${repairInstall}\`.
 
 On Windows PowerShell, on a 64-bit Intel or AMD PC (there is no Windows ARM download), verify the ZIP against \`SHA256SUMS\` and extract it:
 
@@ -103,7 +103,7 @@ Source code, releases and the install guide.
 - [GitHub repository](${repo}): Source code, issues and contributions.
 - [GitHub releases](${repo}/releases): Release downloads.
 - [Install guide](${repo}/blob/${v}/docs/INSTALL.md): Release installation, version pinning and checksum verification.
-- [Installer source](${repo}/blob/${v}/scripts/install.sh): The pinned ${v} install script used by the docs command.
+- [Installer source](${url("/install.sh")}): The script the install command runs. It checks the download before installing.
 
 ## Legal
 
