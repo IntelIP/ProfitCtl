@@ -136,15 +136,19 @@ jobs:
           tar -tzf "dist/${TAG}/${ARCHIVE_ROOT}.tar.gz" | grep -Fx "${ARCHIVE_ROOT}/skills/profitctl-cost-aware/bin/profitctl"
           tar -tzf "dist/${TAG}/${ARCHIVE_ROOT}.tar.gz" | grep -Fx "${ARCHIVE_ROOT}/skills/profitctl-cost-aware/bin/profitctl-standards"
 
-      - name: Verify Bun package
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Verify npm packages
         run: |
           TAG=v0.0.0-ci
-          bash scripts/release/prepare-bun-package.sh "${TAG}"
-          BUN_INSTALL_GLOBAL_DIR="${RUNNER_TEMP}/bun-global" \
-          BUN_INSTALL_BIN="${RUNNER_TEMP}/bun-bin" \
-            bun add --global "${GITHUB_WORKSPACE}/dist/${TAG}/profitctl-0.0.0-ci.tgz"
-          "${RUNNER_TEMP}/bun-bin/profitctl" --help >/dev/null
-          "${RUNNER_TEMP}/bun-bin/profitctl" mcp --workspace-root "${GITHUB_WORKSPACE}" </dev/null
+          (cd packages/profitctl && node --test)
+          bash scripts/release/prepare-npm-packages.sh "${TAG}"
+          npm install -g --prefix "${RUNNER_TEMP}/pnpm" pnpm@12.31.0
+          PATH="${RUNNER_TEMP}/pnpm/bin:${PATH}" \
+            node scripts/release/smoke-npm-packages.mjs "dist/${TAG}/npm" npm pnpm bun
 
       - name: Build local mirror layout
         run: |

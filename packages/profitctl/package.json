@@ -2,7 +2,7 @@
   "name": "profitctl",
   "version": "0.1.4",
   "private": true,
-  "description": "Bun launcher for the ProfitCtl unit-economics CLI",
+  "description": "Know your AI costs before you ship. Compare pricing, usage and infrastructure choices from the command line.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -11,21 +11,31 @@
   "files": [
     "bin",
     "lib",
-    "native",
     "README.md"
   ],
   "scripts": {
-    "build:native": "bun scripts/build-native.js",
-    "profitctl": "bun bin/profitctl.js",
-    "test": "bun test"
+    "build:native": "node scripts/build-native.js",
+    "test": "node --test"
   },
   "engines": {
-    "bun": ">=1.3.0"
+    "node": ">=18"
   },
-  "packageManager": "bun@1.3.3",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/IntelIP/ProfitCtl.git",
     "directory": "packages/profitctl"
-  }
+  },
+  "homepage": "https://profitctl.com",
+  "bugs": {
+    "url": "https://github.com/IntelIP/ProfitCtl/issues"
+  },
+  "keywords": [
+    "ai",
+    "cost",
+    "pricing",
+    "margin",
+    "unit-economics",
+    "finops",
+    "cli"
+  ]
 }

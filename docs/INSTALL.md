@@ -62,36 +62,32 @@ Expected version: `profitctl v0.1.4`. Native CLI and MCP startup require no prov
 curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=<tag> bash
 ```
 
-## Bun
+## npm, pnpm and Bun
 
-Install the release tarball with Bun:
+Available from `v0.1.5`. Each command downloads the launcher and only the program for your platform: macOS and Linux on arm64 or x64, and Windows on x64. The launcher needs Node.js 18 or later.
 
 ```bash
-curl -fSL https://github.com/IntelIP/ProfitCtl/releases/download/v0.1.4/profitctl-0.1.4.tgz -o profitctl-0.1.4.tgz
-bun add --global ./profitctl-0.1.4.tgz
-profitctl --version
-profitctl mcp --workspace-root "$PWD" </dev/null
+npm install -g profitctl
+pnpm add -g profitctl
+bun add -g profitctl
 ```
 
-The tarball, its detached signature, and `RELEASE-SHA256SUMS` are release assets. Verify the tarball with the pinned public key before installing when verifying release authenticity. Public npm registry publication remains disabled.
+Then add the skill to Codex and Claude Code. Use `--client codex` or `--client claude` for only one of them, and run it again after each upgrade.
+
+```bash
+profitctl skill install
+```
+
+If ProfitCtl reports a missing `profitctl-<platform>` package, reinstall without `--omit=optional` or `--no-optional`.
 
 For development from source:
 
 ```bash
 git clone https://github.com/IntelIP/ProfitCtl.git
 cd ProfitCtl/packages/profitctl
-bun run build:native
-bun run profitctl -- --help
+npm run build:native
+node bin/profitctl.js --help
 ```
-
-The package includes a native launcher and can be packed as a Bun/npm tarball during a release:
-
-```bash
-bash scripts/release/build-artifacts.sh <tag>
-bash scripts/release/prepare-bun-package.sh <tag>
-```
-
-Registry publication is intentionally disabled. GitHub visibility does not change this policy; these commands create no public npm package.
 
 ## Custom Prefix
 

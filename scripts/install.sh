@@ -200,9 +200,18 @@ BIN_PATH="$(find "$EXTRACT_DIR" -type f -name "$BIN_NAME" -perm -111 | head -n 1
 [[ -n "$BIN_PATH" ]] || die "installed archive did not contain ${BIN_NAME}"
 SKILL_SOURCE="$(find "$EXTRACT_DIR" -type d -path "*/skills/profitctl-cost-aware" | head -n 1)"
 
+# macOS kills a program whose file was rewritten in place, so an upgrade swaps
+# in a new file instead.
+install_program() {
+  local staged
+  staged="$(mktemp "$(dirname "$2")/.profitctl.XXXXXX")"
+  cp "$1" "$staged"
+  chmod 755 "$staged"
+  mv -f "$staged" "$2"
+}
+
 TARGET_PATH="${INSTALL_DIR}/${BIN_NAME}"
-cp "$BIN_PATH" "$TARGET_PATH"
-chmod 755 "$TARGET_PATH"
+install_program "$BIN_PATH" "$TARGET_PATH"
 
 # Keep the MCP companion beside the installed CLI. Older archives may only
 # contain it inside the bundled skill; pre-MCP releases have no companion.
@@ -211,8 +220,7 @@ if [[ ! -f "$STANDARDS_PATH" && -n "$SKILL_SOURCE" ]]; then
   STANDARDS_PATH="${SKILL_SOURCE}/bin/profitctl-standards"
 fi
 if [[ -f "$STANDARDS_PATH" ]]; then
-  cp "$STANDARDS_PATH" "${INSTALL_DIR}/profitctl-standards"
-  chmod 755 "${INSTALL_DIR}/profitctl-standards"
+  install_program "$STANDARDS_PATH" "${INSTALL_DIR}/profitctl-standards"
 fi
 
 log "Installed ${BIN_NAME} to ${TARGET_PATH}"
@@ -221,6 +229,7 @@ install_skill() {
   local companion
   local skill_target="$1/skills/profitctl-cost-aware"
   mkdir -p "$skill_target"
+  rm -f "$skill_target/bin/$BIN_NAME" "$skill_target/bin/profitctl-standards"
   cp -R "${SKILL_SOURCE}/." "$skill_target/"
   chmod 755 "$skill_target/scripts/run_profitctl_scenarios.py"
   for companion in "$BIN_NAME" profitctl-standards; do
