@@ -41,7 +41,7 @@ export function initializeCampaignMeasurement() {
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
     if (!link) return;
     const url = new URL(link.href);
-    if (url.origin === location.origin && (url.pathname.startsWith("/docs") || url.hash === "#get-started")) trackCampaignAction("quickstart_opened");
+    if (url.origin === location.origin && url.pathname.startsWith("/docs")) trackCampaignAction("quickstart_opened");
     if (url.origin === "https://github.com" && url.pathname.startsWith("/IntelIP/ProfitCtl/releases/download/")) trackCampaignAction("package_download_clicked");
   });
 }

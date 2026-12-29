@@ -7,6 +7,7 @@ const { config, error } = ts.parseConfigFileTextToJson("wrangler.jsonc", source)
 if (error) throw new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n"));
 
 assert.equal(config.workers_dev, false, "workers_dev must be false");
+assert.deepEqual(config.assets?.run_worker_first, ["/health", "/", "/docs", "/docs/", "/404", "/404/", "/404.html"], "Worker must run first on HTML pages so Accept: text/markdown can return Markdown");
 assert.equal(typeof config.preview_urls, "boolean", "preview_urls must be explicitly set");
 assert.equal(config.observability?.enabled, true, "observability must be enabled");
 assert.match(config.compatibility_date, /^\d{4}-\d{2}-\d{2}$/, "expected a literal YYYY-MM-DD");

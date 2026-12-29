@@ -1,0 +1,157 @@
+/*
+ * ProfitCtl theme for the IntelIP token contract v1.1
+ *
+ * THEME STATUS: DECIDED
+ *
+ * Decision record
+ *   decided-by: Hudson Aikins
+ *   date: 2026-12-28
+ *   source: approved ProfitCtl website plan. White and black base with neutral grays.
+ *           Light River colorway: #E5F1F9, #9AC44B, #5FA1CF, #5E8647, #193924.
+ *   actions: forest on white, lime with dark text on black.
+ *   status: risk uses a warm red so it stays distinct from the brand green.
+ *   radius: 12px base, proposed with the hero concepts.
+ *
+ * Surface profile: marketing site. Large display type, one gradient field, numeric comparisons.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* font-decision: Hudson Aikins, 2026-12-28, OFL-1.1, Instrument Sans by Instrument (Portland, Oregon) */
+  --typeface-sans: "Instrument Sans Variable", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  /* font-decision: Hudson Aikins, 2026-12-28, OFL-1.1, Geist Mono by Vercel with basement.studio */
+  --typeface-mono: "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --typeface-display: var(--typeface-sans);
+
+  --radius: 0.75rem;
+  --shadow-color: oklch(0.2 0 0);
+
+  /* Light River stops, kept as hex so the WebGL gradient can read them directly. */
+  --river-mist: #e5f1f9;
+  --river-lime: #9ac44b;
+  --river-sky: #5fa1cf;
+  --river-moss: #5e8647;
+  --river-forest: #193924;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.17 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.2 0 0);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.6 0 0);
+
+  --primary: var(--river-forest);
+  --primary-foreground: oklch(1 0 0);
+  --brand: var(--river-lime);
+  --brand-foreground: var(--river-forest);
+  --ring: var(--river-moss);
+
+  --destructive: oklch(0.53 0.19 32);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.5 0.1 140);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.78 0.15 70);
+  --warning-foreground: oklch(0.25 0.05 60);
+  --info: oklch(0.52 0.1 240);
+  --info-foreground: oklch(1 0 0);
+
+  --chart-1: var(--river-forest);
+  --chart-2: oklch(0.6 0.11 240.56);
+  --chart-3: var(--river-moss);
+  --chart-4: var(--river-lime);
+  --chart-5: var(--river-mist);
+
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.17 0 0);
+  --sidebar-primary: var(--river-forest);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.955 0 0);
+  --sidebar-accent-foreground: oklch(0.2 0 0);
+  --sidebar-border: oklch(0.91 0 0);
+  --sidebar-ring: var(--river-moss);
+}
+
+.dark {
+  color-scheme: dark;
+  --shadow-color: oklch(0 0 0);
+
+  --background: oklch(0.12 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.17 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.17 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --secondary: oklch(0.23 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --accent: oklch(0.23 0 0);
+  --accent-foreground: oklch(0.97 0 0);
+  --border: oklch(0.28 0 0);
+  --input: oklch(0.52 0 0);
+
+  --primary: var(--river-lime);
+  --primary-foreground: var(--river-forest);
+  --brand: var(--river-lime);
+  --brand-foreground: var(--river-forest);
+  --ring: var(--river-lime);
+
+  --destructive: oklch(0.72 0.16 32);
+  --destructive-foreground: oklch(0.18 0.03 32);
+  --success: var(--river-lime);
+  --success-foreground: var(--river-forest);
+  --warning: oklch(0.82 0.14 75);
+  --warning-foreground: oklch(0.22 0.04 60);
+  --info: oklch(0.74 0.09 240);
+  --info-foreground: oklch(0.18 0.03 240);
+
+  --chart-1: var(--river-lime);
+  --chart-2: oklch(0.74 0.09 240.56);
+  --chart-3: var(--river-mist);
+  --chart-4: var(--river-moss);
+  --chart-5: var(--river-forest);
+
+  --sidebar: oklch(0.15 0 0);
+  --sidebar-foreground: oklch(0.97 0 0);
+  --sidebar-primary: var(--river-lime);
+  --sidebar-primary-foreground: var(--river-forest);
+  --sidebar-accent: oklch(0.23 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
+  --sidebar-border: oklch(0.28 0 0);
+  --sidebar-ring: var(--river-lime);
+}
+
+@theme {
+  --text-lg--line-height: 1.625rem;
+  --text-title--line-height: 1.625rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption-emphasized--line-height: 1.125rem;
+}
+
+/* Marketing headlines step up in rem, so browser zoom and text scaling still apply. */
+@utility text-hero {
+  font-size: 2.5rem;
+  line-height: 2.75rem;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  @media (width >= 48rem) { font-size: 3.5rem; line-height: 3.75rem; }
+  @media (width >= 75rem) { font-size: 5rem; line-height: 5.25rem; letter-spacing: -0.035em; }
+}
+
+@utility text-section {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  @media (width >= 48rem) { font-size: 2.5rem; line-height: 2.75rem; letter-spacing: -0.025em; }
+  @media (width >= 75rem) { font-size: 3.25rem; line-height: 3.5rem; letter-spacing: -0.03em; }
+}
