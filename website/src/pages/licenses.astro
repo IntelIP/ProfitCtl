@@ -1,0 +1,31 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { site } from "../lib/site";
+
+const items = [
+  ["Instrument Sans", "SIL Open Font License 1.1", "https://github.com/Instrument/instrument-sans"],
+  // font-decision: Hudson Aikins, 2026-12-28, OFL-1.1, Vercel with basement.studio
+  ["Geist Mono", "SIL Open Font License 1.1", "https://github.com/vercel/geist-font"],
+  ["shadcn/ui", "MIT", "https://github.com/shadcn-ui/ui"],
+  ["coss ui", "MIT", "https://github.com/cosscom/ui"],
+  ["Base UI", "MIT", "https://github.com/mui/base-ui"],
+  ["React", "MIT", "https://github.com/facebook/react"],
+  ["Astro", "MIT", "https://github.com/withastro/astro"],
+  ["Tailwind CSS", "MIT", "https://github.com/tailwindlabs/tailwindcss"],
+  ["Motion", "MIT", "https://github.com/motiondivision/motion"],
+  ["NumberFlow", "MIT", "https://github.com/barvian/number-flow"],
+  ["Lucide", "ISC", "https://github.com/lucide-icons/lucide"],
+  ["Paper Shaders", "Apache 2.0", "https://github.com/paper-design/shaders"],
+  ["Go", "BSD 3-Clause", "https://go.dev/LICENSE"],
+];
+---
+<LegalPage title="Open-source licenses | ProfitCtl" heading="Licenses" description="The licenses for ProfitCtl and the open-source fonts, components and libraries used to build the ProfitCtl website.">
+  <p>This page lists the licenses for ProfitCtl and the software used to build this website.</p>
+  <p>ProfitCtl is released under the <a href={`${site.repo}/blob/main/LICENSE`}>MIT License</a>. Copyright 2026 ProfitCtl contributors.</p>
+  <h2>Software used on this site</h2>
+  <ul>
+    {items.map(([name, license, href]) => <li><a href={href}>{name}</a>: {license}</li>)}
+  </ul>
+  <p>Powered by Paper Shaders: <a href="https://shaders.paper.design">https://shaders.paper.design</a></p>
+  <p>The full license texts are in the <a href="/third-party-notices.txt">third-party notices</a> and the <a href="/demo/GO-LICENSE.txt">Go license</a>.</p>
+</LegalPage>

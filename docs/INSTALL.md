@@ -11,17 +11,17 @@ ProfitCtl ships a release-based install script for macOS and Linux. The script d
 
 ## Recommended Install
 
-For `v0.1.4` on macOS and Linux, use the release archive or installer below. ProfitCtl currently provides no supported Homebrew tap.
+For `v0.1.5` on macOS and Linux, use the release archive or installer below. ProfitCtl currently provides no supported Homebrew tap.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.4 bash
+curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.5 bash
 ```
 
 The script installs the CLI to `~/.local/bin` and the skill to `${CODEX_HOME:-$HOME/.codex}/skills/profitctl-cost-aware`. If the binary directory is not on your `PATH`, the installed skill uses its bundled platform binary.
 
 ## Codex and Claude Code
 
-Shared decisions require a build containing `profitctl decision` and `profitctl mcp --decisions`. The `v0.1.4` release archives include both commands; building from source remains optional. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.
+Shared decisions require a build containing `profitctl decision` and `profitctl mcp --decisions`. The `v0.1.5` release archives include both commands; building from source remains optional. Use the same binary version and absolute workspace path in both clients. The workspace can be a dedicated private directory.
 
 ```bash
 install_dir="$PWD/build/client-bin"
@@ -48,50 +48,46 @@ Native release archives built from this branch also contain a Codex plugin with 
 
 ## Pin a Version
 
-The current release is `v0.1.4`:
+The current release is `v0.1.5`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.4 bash
+curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=v0.1.5 bash
 ~/.local/bin/profitctl --version
 ~/.local/bin/profitctl mcp --workspace-root "$PWD" </dev/null
 ```
 
-Expected version: `profitctl v0.1.4`. Native CLI and MCP startup require no provider key. Paid assessment features require separate configuration. The installer supports macOS and Linux on amd64 and arm64. Windows amd64 users can extract the release ZIP and keep `profitctl.exe` and `profitctl-standards.exe` together; the shell installer does not support Windows.
+Expected version: `profitctl v0.1.5`. Native CLI and MCP startup require no provider key. Paid assessment features require separate configuration. The installer supports macOS and Linux on amd64 and arm64. Windows amd64 users can extract the release ZIP and keep `profitctl.exe` and `profitctl-standards.exe` together; the shell installer does not support Windows.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | PROFITCTL_VERSION=<tag> bash
 ```
 
-## Bun
+## npm, pnpm and Bun
 
-Install the release tarball with Bun:
+Available from `v0.1.5`. Each command downloads the launcher and only the program for your platform: macOS and Linux on arm64 or x64. The launcher needs Node.js 18 or later. On Windows, use the release ZIP.
 
 ```bash
-curl -fSL https://github.com/IntelIP/ProfitCtl/releases/download/v0.1.4/profitctl-0.1.4.tgz -o profitctl-0.1.4.tgz
-bun add --global ./profitctl-0.1.4.tgz
-profitctl --version
-profitctl mcp --workspace-root "$PWD" </dev/null
+npm install -g profitctl
+pnpm add -g profitctl
+bun add -g profitctl
 ```
 
-The tarball, its detached signature, and `RELEASE-SHA256SUMS` are release assets. Verify the tarball with the pinned public key before installing when verifying release authenticity. Public npm registry publication remains disabled.
+Then add the skill to Codex and Claude Code. Use `--client codex` or `--client claude` for only one of them, and run it again after each upgrade.
+
+```bash
+profitctl skill install
+```
+
+If ProfitCtl reports a missing `profitctl-<platform>` package, reinstall without `--omit=optional` or `--no-optional`.
 
 For development from source:
 
 ```bash
 git clone https://github.com/IntelIP/ProfitCtl.git
 cd ProfitCtl/packages/profitctl
-bun run build:native
-bun run profitctl -- --help
+npm run build:native
+node bin/profitctl.js --help
 ```
-
-The package includes a native launcher and can be packed as a Bun/npm tarball during a release:
-
-```bash
-bash scripts/release/build-artifacts.sh <tag>
-bash scripts/release/prepare-bun-package.sh <tag>
-```
-
-Registry publication is intentionally disabled. GitHub visibility does not change this policy; these commands create no public npm package.
 
 ## Custom Prefix
 
@@ -111,10 +107,10 @@ go build -o profitctl .
 ## Developer Install via go install
 
 ```bash
-go install github.com/IntelIP/ProfitCtl/cmd/profitctl@v0.1.4
+go install github.com/IntelIP/ProfitCtl/cmd/profitctl@v0.1.5
 ```
 
-Pin `@v0.1.4` explicitly: retired `v0.2.0`–`v0.4.0` tags remain permanently cached on the public Go module proxy, so `@latest` will not select `v0.1.4`. Source and Go installs are explicit developer fallbacks. The checksum-verified GitHub Release installer is the primary supported path; the private Bun package is the secondary development path.
+Pin `@v0.1.5` explicitly: retired `v0.2.0`–`v0.4.0` tags remain permanently cached on the public Go module proxy, so `@latest` will not select `v0.1.5`. Source and Go installs are explicit developer fallbacks. The checksum-verified GitHub Release installer is the primary supported path; the private Bun package is the secondary development path.
 
 ## Verify the Current Published Install
 
@@ -146,7 +142,7 @@ Public GitHub releases include:
 Example verification flow for `darwin_arm64`:
 
 ```bash
-TAG=v0.1.4
+TAG=v0.1.5
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.tar.gz"
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.tar.gz.sig"
 curl -fsSLO "https://github.com/IntelIP/ProfitCtl/releases/download/${TAG}/profitctl_${TAG}_darwin_arm64.spdx.json"

@@ -18,7 +18,7 @@ const (
 	toolCompare  = "profitctl_compare_scenarios"
 	toolJudge    = "profitctl_judge_standards"
 
-	mcpImplementationVersion = "0.1.4"
+	mcpImplementationVersion = "0.1.5"
 )
 
 type singleScenarioInput struct {

@@ -1,24 +1,22 @@
-const platformNames = {
-  darwin: "darwin",
-  linux: "linux",
-  win32: "windows",
+const targets = {
+  "darwin-arm64": "darwin_arm64",
+  "darwin-x64": "darwin_amd64",
+  "linux-arm64": "linux_arm64",
+  "linux-x64": "linux_amd64",
 };
 
-const architectureNames = {
-  arm64: "arm64",
-  x64: "amd64",
-};
-
+/** The npm package and release archive that hold the program for one platform. */
 export function nativeTarget(platform = process.platform, architecture = process.arch) {
-  const goos = platformNames[platform];
-  const goarch = architectureNames[architecture];
-
-  if (!goos || !goarch || (goos === "windows" && goarch !== "amd64")) {
-    throw new Error(`ProfitCtl does not provide a binary for ${platform}/${architecture}`);
+  const key = `${platform}-${architecture}`;
+  if (!Object.hasOwn(targets, key)) {
+    throw new Error(`ProfitCtl's npm package does not support ${platform}/${architecture}. Other downloads: https://github.com/IntelIP/ProfitCtl/releases`);
   }
-
   return {
-    directory: `${goos}-${goarch}`,
-    executable: goos === "windows" ? "profitctl.exe" : "profitctl",
+    package: `profitctl-${key}`,
+    archive: targets[key],
+    os: platform,
+    cpu: architecture,
   };
 }
+
+export const nativeTargets = Object.keys(targets).map((key) => nativeTarget(...key.split("-")));

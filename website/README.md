@@ -1,7 +1,12 @@
 # ProfitCtl Website
 
-Static product website for ProfitCTL, with a real CLI terminal demo, a separate
-cost calculator, and local documentation at `/docs/`.
+Static product website for ProfitCtl, built with Astro, React islands and
+Tailwind CSS. It has a real CLI terminal demo, a cost calculator, documentation
+at `/docs/`, and privacy, terms and license pages.
+
+Colors and type come from `src/styles/intelip/themes/profitctl.css`. Homepage
+copy shared by the page, its structured data and the Markdown versions lives in
+`src/lib/content.ts` and `src/lib/docs.ts`.
 
 ## Env
 
@@ -10,27 +15,32 @@ cost calculator, and local documentation at `/docs/`.
   The production origin defaults to `https://profitctl.com`.
   Set it to the actual public origin before deploying elsewhere.
 - `GO_VERSION`: match `go.mod`.
-- `PUBLIC_OPENPANEL_CLIENT_ID`: the public ID of the ProfitCtl **write** client.
-  Set it as a build variable for `main` in Workers Builds to enable analytics.
-  Leave it unset for development and previews. Never use the MCP read client or
-  put a client secret in a `PUBLIC_*` variable.
 
 ## Analytics
 
-The shared layout loads the [official OpenPanel script](https://openpanel.dev/docs/sdks/script)
-asynchronously on `profitctl.com` and `www.profitctl.com`. It records page views
-and outgoing link clicks on the homepage and documentation. It does not identify
-visitors by name or email, or enable custom attribute tracking.
+`src/scripts/analytics.ts` sends page visits and a few named actions to the
+"IntelIP websites" project in PostHog (US hosting). PostHog's code ships with the
+site instead of loading from PostHog. It sets no cookies, stores nothing in the
+browser, records no sessions and creates no visitor profiles.
 
-The script stays unloaded on local and preview domains, when the public client
-ID is absent, and when Do Not Track or Global Privacy Control is enabled.
-Browser blockers can also prevent collection. The MCP credentials in Doppler
-are for reading reports and are never included in the website.
+It runs only on `profitctl.com` and `www.profitctl.com`, and stays off when Do Not
+Track or Global Privacy Control is on. Content blockers can also stop it. PostHog
+adds campaign labels (`utm_*`) from the link to each page visit.
 
-Run `bun run test:analytics` for the domain, privacy, and duplicate-load checks.
-These checks also run during the build. Local checks do not prove live event
-receipt; verify a page view in ProfitCtl's OpenPanel project after an approved
-production deployment.
+| Action | Sent when a visitor |
+| --- | --- |
+| `setup_prompt_copied` | copies the prompt that sets up ProfitCtl with an agent |
+| `command_copied` | copies a command |
+| `calculator_used` | changes the calculator |
+| `terminal_demo_started` | starts the terminal demo |
+| `terminal_demo_completed` | reaches the end of the demo's comparison |
+| `package_download_clicked` | clicks a release download |
+
+Each action counts once per page. The project token in that file is public and can
+only send events. Never put a personal API key (`phx_`) in the site.
+
+`bun run test:analytics` checks all of this without sending anything, and runs with
+every build. After a release, confirm that a page visit arrives in PostHog.
 
 ## Run
 
@@ -53,7 +63,8 @@ The build produces static files in `dist/`, including `robots.txt` and
 headings, structured data, and local links. The terminal runs the actual CLI as
 WebAssembly in a worker, against the fictional files in `examples/website_demo/`.
 It validates a baseline, simulates rising usage, and compares a cheaper route.
-The story loops automatically. Selecting a step holds its result. Reduced-motion
+On wide screens the story loops automatically. On phones, and with data saver on,
+it loads only when a visitor selects a step. Selecting a step holds its result. Reduced-motion
 settings show a single comparison without looping. Playback pauses when the demo is off screen or
 the page is hidden. No provider calls or local-file access are enabled.
 
@@ -66,16 +77,19 @@ read-only workspace are checked by `scripts/check-terminal-demo.mjs`.
 The separate calculator remains a simplified illustration. Neither it nor the
 terminal scenario uses live provider prices.
 
-The header and footer pair the ProfitCTL wordmark with the approved bold-plus
-calculator mark. Browser icons and the sharing thumbnail use muted sage and
-forest colors. Icon links and the sharing image are versioned to refresh caches. Development credit appears on
+The header and footer pair the ProfitCtl wordmark with the bold-plus
+calculator mark. Browser icons and the sharing thumbnail use the Light River
+greens. Icon links and the sharing image are versioned to refresh caches. Development credit appears on
 both pages and in their structured metadata: IntelIP and Hudson Aikins.
 
 Local source and a successful build do not establish publication
 or search indexing. Deployment and domain changes require maintainer approval.
 
-The homepage and documentation follow the browser light or dark preference through
-native CSS, including cards, controls, text, and browser theme colors.
+Pages follow the browser light or dark preference.
+
+The build also writes `/llms.txt`, `/llms-full.txt`, `/index.md`, `/docs.md`
+and `/third-party-notices.txt`. The terminal demo runs in `bun run preview`;
+the Astro dev server cannot load its WebAssembly runtime.
 
 ## Deploying as a Worker
 
@@ -87,7 +101,7 @@ Workers Builds for `profitctl-website` checks the whole repository, so it starts
 | Build command | `bash scripts/ci/check.sh` |
 | Production deploy command, for `main` | `cd website && npx wrangler versions upload` |
 | Preview command, for other branches | `cd website && npx wrangler preview` |
-| Build variables | `SKIP_DEPENDENCY_INSTALL=1`, `GO_VERSION=1.26.8`, `BUN_VERSION=1.3.3`; for `main` also `PUBLIC_OPENPANEL_CLIENT_ID` |
+| Build variables | `SKIP_DEPENDENCY_INSTALL=1`, `GO_VERSION=1.26.8`, `BUN_VERSION=1.3.3` |
 
 The production command uploads a version, which gets no visitors. A maintainer puts it live from `website/` with
 `npx wrangler versions deploy`, and goes back the same way by choosing the version before.

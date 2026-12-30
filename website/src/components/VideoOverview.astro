@@ -1,101 +1,17 @@
 ---
-// Embedded in the Docs page beside the pilot example it illustrates.
+// Embedded in the Docs page as a recorded example of a comparison.
 ---
-<div class="video-overview" id="watch">
-  <div class="video-frame">
-    <video
-      id="overview-video"
-      class="video-player"
-      controls
-      muted
-      loop
-      playsinline
-      preload="none"
-      src="/media/profitctl-demo-v2.mp4"
-      width="1920"
-      height="1080"
-      poster="/images/profitctl-demo-v2.jpg"
-      aria-label="ProfitCTL illustrative scenario comparison"
-      aria-describedby="video-description"
-    >
-      <p>ProfitCTL compares revenue, operating margin, and cost per user across saved scenarios.</p>
-    </video>
-    <button class="video-toggle" type="button" hidden aria-controls="overview-video" aria-label="Play animation" title="Play animation">
-      <svg class="pause-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h3v10H4zm5 0h3v10H9z" /></svg>
-      <svg class="play-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="m5 3 8 5-8 5z" /></svg>
-    </button>
-  </div>
-  <p class="video-error" role="status" hidden>The animation could not load. Use the play control to retry.</p>
-  <p class="visually-hidden" id="video-description">In these illustrative saved scenarios, the steady-state example has $2,000 in revenue, a 95% operating margin, and $2.00 cost per user. The pilot has $6,500 in revenue, a 69% operating margin, and $12.40 cost per user. Recurring revenue is $2,000 in both. These are sample figures, not customer results.</p>
-</div>
-
-<script>
-  const video = document.querySelector<HTMLVideoElement>("#overview-video");
-  const button = document.querySelector<HTMLButtonElement>("#watch .video-toggle");
-  const error = document.querySelector<HTMLParagraphElement>("#watch .video-error");
-  if (video && button && error) {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let wantsPlayback = !motion.matches;
-    let visible = false;
-    video.controls = false;
-    video.muted = true;
-    button.hidden = false;
-
-    const updateControl = () => {
-      const label = video.paused ? "Play animation" : "Pause animation";
-      button.setAttribute("aria-label", label);
-      button.title = label;
-      button.dataset.playing = String(!video.paused);
-    };
-    const updatePlayback = () => {
-      video.autoplay = wantsPlayback && visible && !document.hidden;
-      if (video.autoplay) {
-        void video.play().catch(updateControl);
-      } else {
-        video.pause();
-      }
-    };
-    button.addEventListener("click", () => {
-      wantsPlayback = video.paused;
-      if (wantsPlayback && video.error) video.load();
-      error.hidden = true;
-      updatePlayback();
-    });
-    video.addEventListener("play", updateControl);
-    video.addEventListener("pause", updateControl);
-    video.addEventListener("error", () => {
-      video.pause();
-      error.hidden = false;
-      updateControl();
-    });
-    motion.addEventListener("change", () => {
-      wantsPlayback = !motion.matches;
-      updatePlayback();
-    });
-    const updateVisibility = () => {
-      const bounds = video.getBoundingClientRect();
-      visible = bounds.bottom > 0 && bounds.top < innerHeight;
-      updatePlayback();
-    };
-    window.addEventListener("scroll", updateVisibility, { passive: true });
-    window.addEventListener("resize", updateVisibility);
-    window.addEventListener("load", updateVisibility, { once: true });
-    document.addEventListener("visibilitychange", updateVisibility);
-    updateVisibility();
-    updateControl();
-  }
-</script>
-
-<style>
-  .video-overview { margin-top: 24px; scroll-margin-top: 110px; }
-  .video-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--tint); }
-  .video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .video-toggle { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: #f5f5ee; background: var(--icon-ink); cursor: pointer; }
-  .video-toggle[hidden], .video-error[hidden], .video-toggle[data-playing="true"] .play-icon, .video-toggle:not([data-playing="true"]) .pause-icon { display: none; }
-  .video-toggle:hover { background: #3a4136; }
-  .video-toggle:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
-  .video-error { margin-top: 8px; color: var(--risk); font-size: var(--text-small); line-height: 1.6; }
-  @media (max-width:760px) {
-    .video-toggle { right: 8px; bottom: 8px; }
-  }
-</style>
+<figure id="watch" class="flex flex-col gap-2">
+  <video
+    class="h-auto w-full rounded-xl border bg-muted"
+    controls
+    muted
+    playsinline
+    preload="none"
+    src="/media/profitctl-demo-v2.mp4"
+    width="1920"
+    height="1080"
+    poster="/images/profitctl-demo-v2.jpg"
+    aria-label="ProfitCtl scenario comparison"
+  ></video>
+</figure>

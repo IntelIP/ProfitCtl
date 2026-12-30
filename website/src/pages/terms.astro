@@ -1,0 +1,32 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { site } from "../lib/site";
+---
+<LegalPage title="ProfitCtl website terms of use" heading="Terms of use" description="The terms for using the ProfitCtl website, including how to treat cost estimates, the software license, trademarks and limits of liability.">
+  <p class="text-muted-foreground">Effective December 28, 2026.</p>
+  <p>This page says how you may use the website and what the cost estimates mean. These terms apply when you use profitctl.com, operated by IntelIP.</p>
+
+  <h2>Estimates only</h2>
+  <p>ProfitCtl produces estimates from the inputs you give it. Results are not financial, accounting, tax or legal advice. Check them against your own data before you make a decision. The calculator and examples on this site use the figures shown on the page.</p>
+
+  <h2>Software license</h2>
+  <p>The ProfitCtl software is licensed under the <a href={`${site.repo}/blob/main/LICENSE`}>MIT License</a>. That license governs your use of the software.</p>
+
+  <h2>Website content</h2>
+  <p>The text, layout and images on this site are copyright 2026 ProfitCtl contributors. The MIT License covers the ProfitCtl software. It does not relicense the website copy, design or social images. You may quote short excerpts with attribution. Other reuse needs permission from IntelIP.</p>
+
+  <h2>Trademarks</h2>
+  <p>ProfitCtl and related marks are trademarks of the ProfitCtl project. See the <a href={`${site.repo}/blob/main/TRADEMARKS.md`}>trademark guidelines</a>. Other product names belong to their owners and are used only to describe compatibility.</p>
+
+  <h2>Acceptable use</h2>
+  <p>Do not disrupt the site, try to gain unauthorized access, or use it to break the law.</p>
+
+  <h2>No warranty</h2>
+  <p>The site and its content are provided as is, without warranties of any kind, to the extent the law allows.</p>
+
+  <h2>Limitation of liability</h2>
+  <p>To the extent the law allows, IntelIP and the ProfitCtl contributors are not liable for indirect or consequential losses, or for decisions made using estimates from this site or the software.</p>
+
+  <h2>Changes and contact</h2>
+  <p>We may update these terms by posting a new version here. Questions go to <a href="mailto:security@intelip.co">security@intelip.co</a>.</p>
+</LegalPage>

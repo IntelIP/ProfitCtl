@@ -46,9 +46,32 @@ Use `GOCACHE` and `GOTMPDIR` overrides in restricted environments.
    - `operating_margin` covenants for contract safety checks
 10. Verify the exact public install path from the README against the new tag:
    - `curl -fsSL https://raw.githubusercontent.com/IntelIP/ProfitCtl/main/scripts/install.sh | env -u PROFITCTL_DOWNLOAD_BASE_URL PROFITCTL_VERSION=<tag> bash`
-11. Build and smoke-test the private Bun/npm tarball:
-   - `bash scripts/release/prepare-bun-package.sh <tag>`
-   - registry publication remains disabled until ProfitCtl's visibility and release gate change
+11. Publish the npm packages with the `Publish to npm` workflow and the release tag. It verifies the signed release, packages those same programs and publishes them.
+
+## First npm Publish
+
+npm only trusts a workflow for a package that already exists, so a maintainer publishes the first version by hand. Later releases use the workflow and need no npm token.
+
+1. Turn on two-factor authentication for the npm account that will own the packages.
+2. Sign in with `npm login`.
+3. From a checkout of the release tag, run:
+
+   ```bash
+   bash scripts/release/download-release.sh <tag>
+   bash scripts/release/prepare-npm-packages.sh <tag>
+   node scripts/release/smoke-npm-packages.mjs dist/<tag>/npm npm
+   bash scripts/release/publish-npm.sh <tag> --dry-run
+   bash scripts/release/publish-npm.sh <tag>
+   ```
+
+4. In GitHub, create an `npm` environment with a required reviewer.
+5. Let the workflow publish later versions. This needs npm 11.15 or later:
+
+   ```bash
+   for package in profitctl profitctl-{darwin-arm64,darwin-x64,linux-arm64,linux-x64}; do
+     npm trust github "$package" --repo IntelIP/ProfitCtl --file publish-npm.yml --env npm --allow-publish
+   done
+   ```
 
 ## Verification Model
 

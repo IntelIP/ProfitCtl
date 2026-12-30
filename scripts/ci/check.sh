@@ -13,7 +13,7 @@ export GOTOOLCHAIN
 
 go_checks() {
   local unformatted total floor
-  unformatted=$("$(go env GOROOT)/bin/gofmt" -l .)
+  unformatted=$(git ls-files -z '*.go' | xargs -0 "$(go env GOROOT)/bin/gofmt" -l)
   if [ -n "$unformatted" ]; then echo "Not formatted: $unformatted"; return 1; fi
   go mod tidy
   git diff --exit-code go.mod go.sum
@@ -54,11 +54,10 @@ install_checks() {
     grep -Fx "$archive/$file" "$work/archive"
   done
 
-  bash scripts/release/prepare-bun-package.sh "$tag"
-  BUN_INSTALL_GLOBAL_DIR="$work/bun-global" BUN_INSTALL_BIN="$work/bun-bin" \
-    bun add --global "$root/$dist/profitctl-0.0.0-ci.tgz"
-  "$work/bun-bin/profitctl" --help >/dev/null
-  "$work/bun-bin/profitctl" mcp --workspace-root "$root" </dev/null
+  (cd packages/profitctl && node --test)
+  bash scripts/release/prepare-npm-packages.sh "$tag"
+  npm install -g --silent --prefix "$work/pnpm" pnpm@12.31.0
+  PATH="$work/pnpm/bin:$PATH" node scripts/release/smoke-npm-packages.mjs "$dist/npm" npm pnpm bun
 
   local mirror=$work/mirror bin=$work/bin home=$work/home codex=$work/codex skill
   mkdir -p "$mirror/releases/$tag" "$mirror/current" "$bin" "$home"
