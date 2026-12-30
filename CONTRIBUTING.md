@@ -39,7 +39,9 @@ go test ./...
 
 ## CI/CD
 
-- PR and main checks run in GitHub Actions.
+- Cloudflare Builds runs `bash scripts/ci/check.sh` for every push to a branch of this repository. Run the same command locally; name a group to run only that one.
+- It runs on Linux x86-64 only. Before a release, run `bash scripts/ci/check.sh install` on a Mac, and `python scripts/release/smoke-native.py <folder with the archives> <tag>` on Windows and on Linux ARM64.
+- A maintainer pushes a contributor's reviewed change from a fork to a branch here to have it checked.
 - Release publishing remains an explicit maintainer action for semver tags.
 - External releases are cut from `main` only after the release checklist is complete.
 - CODEOWNERS should be treated as the default review path for release, policy, and contributor-facing changes.

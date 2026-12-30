@@ -2,6 +2,8 @@ module github.com/IntelIP/ProfitCtl
 
 go 1.26.8
 
+ignore ./website/node_modules
+
 require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/modelcontextprotocol/go-sdk v1.9.1

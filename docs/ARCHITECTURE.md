@@ -14,6 +14,6 @@
 
 ## CI/CD Architecture
 
-- GitHub Actions provides required public repo checks: `verify-go`, `verify-install-smoke`, and `security-scan`
+- Cloudflare Builds runs `scripts/ci/check.sh` for every push and reports to GitHub as `Workers Builds: profitctl-website`
 - Canonical public release channel: GitHub Releases (sole release host)
 - Public releases include detached Cosign signatures, SPDX JSON SBOMs, and the release verification public key
