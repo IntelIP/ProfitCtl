@@ -83,7 +83,8 @@ greens. Icon links and the sharing image are versioned to refresh caches. Develo
 both pages and in their structured metadata: IntelIP and Hudson Aikins.
 
 Local source and a successful build do not establish publication
-or search indexing. Deployment and domain changes require maintainer approval.
+or search indexing. A merge into `main` deploys the website, so the maintainer who merges approves it.
+Domain changes require maintainer approval.
 
 Pages follow the browser light or dark preference.
 
@@ -99,9 +100,15 @@ Workers Builds for `profitctl-website` checks the whole repository, so it starts
 | --- | --- |
 | Root directory | `/` |
 | Build command | `bash scripts/ci/check.sh` |
-| Production deploy command, for `main` | `cd website && npx wrangler versions upload` |
-| Preview command, for other branches | `cd website && npx wrangler preview` |
+| Deploy command, for `main` | `bash scripts/ci/release.sh` |
+| Deploy command, for other branches | `true`: they deploy nothing |
 | Build variables | `SKIP_DEPENDENCY_INSTALL=1`, `GO_VERSION=1.26.8`, `BUN_VERSION=1.3.3` |
 
-The production command uploads a version, which gets no visitors. A maintainer puts it live from `website/` with
-`npx wrangler versions deploy`, and goes back the same way by choosing the version before.
+`main` also has the secret `RELEASE_TOKEN`, a token that can change only this Worker.
+
+A merge into `main` puts the website live by itself, once every check has passed. `scripts/ci/release.sh`
+uploads a version, asks for every page of it on profitctl.com with a header that only its own requests carry,
+gives it to all visitors and checks the pages again. If a check fails, the version before it stays or comes
+back. To go back later, revert the change, or at once:
+`npx wrangler versions deploy <version>@100% --name profitctl-website`. The end of each release's log has that
+command filled in.

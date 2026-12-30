@@ -99,6 +99,7 @@ EOF
 }
 
 website_checks() {
+  bash scripts/ci/release.test.sh
   cd website
   bun install --frozen-lockfile
   bun run check:wrangler
