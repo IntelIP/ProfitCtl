@@ -57,7 +57,9 @@ install_checks() {
   (cd packages/profitctl && node --test)
   bash scripts/release/prepare-npm-packages.sh "$tag"
   npm install -g --silent --prefix "$work/pnpm" pnpm@12.31.0
-  PATH="$work/pnpm/bin:$PATH" node scripts/release/smoke-npm-packages.mjs "$dist/npm" npm pnpm bun
+  # The programs themselves: a version manager's stand-ins need the real home folder, which this test hides.
+  PATH="$work/pnpm/bin:$(dirname "$(node -p process.execPath)"):$(dirname "$(bun -e 'console.log(process.execPath)')"):$PATH" \
+    node scripts/release/smoke-npm-packages.mjs "$dist/npm" npm pnpm bun
 
   local mirror=$work/mirror bin=$work/bin home=$work/home codex=$work/codex skill
   mkdir -p "$mirror/releases/$tag" "$mirror/current" "$bin" "$home"
