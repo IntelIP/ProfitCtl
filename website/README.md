@@ -14,7 +14,7 @@ copy shared by the page, its structured data and the Markdown versions lives in
 - `PUBLIC_SITE_ORIGIN` for canonical metadata, the sitemap, and crawler guidance.
   The production origin defaults to `https://profitctl.com`.
   Set it to the actual public origin before deploying elsewhere.
-- Cloudflare Pages: set `GO_VERSION=1.26.8` to match `go.mod`.
+- `GO_VERSION`: match `go.mod`.
 
 ## Analytics
 
@@ -93,13 +93,15 @@ the Astro dev server cannot load its WebAssembly runtime.
 
 ## Deploying as a Worker
 
-Configure Workers Builds for `profitctl-website` with these settings.
+Workers Builds for `profitctl-website` checks the whole repository, so it starts at its root.
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `website` |
-| Build command | `bun install --frozen-lockfile && bun run build` |
-| Production deploy command | `npx wrangler versions upload` |
-| Preview command | `npx wrangler preview` |
+| Root directory | `/` |
+| Build command | `bash scripts/ci/check.sh` |
+| Production deploy command, for `main` | `cd website && npx wrangler versions upload` |
+| Preview command, for other branches | `cd website && npx wrangler preview` |
+| Build variables | `SKIP_DEPENDENCY_INSTALL=1`, `GO_VERSION=1.26.8`, `BUN_VERSION=1.3.3` |
 
-The production command uploads a version. A maintainer performs the production cutover from Pages to the Worker on `profitctl.com`.
+The production command uploads a version, which gets no visitors. A maintainer puts it live from `website/` with
+`npx wrangler versions deploy`, and goes back the same way by choosing the version before.
