@@ -51,7 +51,7 @@ try {
     writeFileSync(join(home, ".npmrc"), `registry=http://127.0.0.1:${server.address().port}/\n`);
     const env = {
       HOME: home, USERPROFILE: home, TMPDIR: tmpdir(), CI: "1",
-      PATH: [pnpmHome, join(pnpmHome, "bin"), dirname(process.execPath), process.env.PATH].join(delimiter),
+      PATH: [pnpmHome, join(pnpmHome, "bin"), process.env.PATH, dirname(process.execPath)].join(delimiter),
       npm_config_cache: join(home, "npm-cache"),
       npm_config_store_dir: join(home, "pnpm-store"),
       PNPM_HOME: pnpmHome,
