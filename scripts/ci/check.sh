@@ -25,6 +25,7 @@ go_checks() {
   floor=$(tr -d '[:space:]' <.coverage-floor)
   echo "coverage total $total%; floor $floor%"
   awk -v total="$total" -v floor="$floor" 'BEGIN { exit (total + 0 < floor + 0) }'
+  go run ./scripts/scoreboard --cases test/scoreboard --floor test/scoreboard/floor.json
   GOBIN="$work/go-bin" go install ./cmd/profitctl
   test "$("$work/go-bin/profitctl" --version)" = "profitctl dev"
 }

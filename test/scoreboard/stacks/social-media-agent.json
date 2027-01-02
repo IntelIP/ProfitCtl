@@ -1,0 +1,84 @@
+{
+  "id": "social-media-agent",
+  "public": true,
+  "repository": "https://github.com/langchain-ai/social-media-agent",
+  "commit": "c04b0f0d309d07dd40afafd52fd1323771bafe70",
+  "read_on": "2027-01-02",
+  "services": [
+    {
+      "name": "anthropic",
+      "evidence": "src/agents/generate-post/nodes/generate-post/index.ts:23 ChatAnthropic"
+    },
+    {
+      "name": "openai",
+      "evidence": "src/agents/generate-report/nodes/generate-report.ts:81 ChatOpenAI"
+    },
+    {
+      "name": "gcp",
+      "also": [
+        "google-cloud",
+        "google",
+        "vertex-ai",
+        "gemini",
+        "youtube"
+      ],
+      "evidence": "src/agents/shared/youtube/video-summary.ts:23 ChatVertexAI; src/agents/shared/nodes/youtube.utils.ts:58 YouTube API"
+    },
+    {
+      "name": "langsmith",
+      "also": [
+        "langgraph-platform",
+        "langchain"
+      ],
+      "evidence": ".env.full.example LANGCHAIN_TRACING_V2=true; langgraph.json is deployed on its platform"
+    },
+    {
+      "name": "arcade",
+      "also": [
+        "arcadeai"
+      ],
+      "evidence": "src/clients/twitter/client.ts:208 new Arcade"
+    },
+    {
+      "name": "firecrawl",
+      "also": [
+        "mendable"
+      ],
+      "evidence": "src/agents/shared/nodes/verify-general.ts:3 FireCrawlLoader"
+    },
+    {
+      "name": "supabase",
+      "evidence": "src/utils/supabase.ts:11 createClient"
+    },
+    {
+      "name": "slack",
+      "evidence": "src/clients/slack/client.ts:72 WebClient"
+    },
+    {
+      "name": "github",
+      "evidence": "src/agents/shared/nodes/verify-github.ts:22 Octokit"
+    },
+    {
+      "name": "x",
+      "also": [
+        "twitter",
+        "x-api"
+      ],
+      "evidence": "src/clients/twitter/client.ts:172 TwitterApi"
+    },
+    {
+      "name": "linkedin",
+      "evidence": "src/clients/linkedin.ts:52 api.linkedin.com"
+    },
+    {
+      "name": "reddit",
+      "evidence": "src/clients/reddit/get-user-less-token.ts:15 access token"
+    }
+  ],
+  "optional": [
+    {
+      "name": "modal",
+      "evidence": "slack-messaging/src/langgraph_slack/config.py:6 DEPLOY_MODAL, off unless set; its README says it is no longer used"
+    }
+  ]
+}

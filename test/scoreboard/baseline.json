@@ -1,0 +1,112 @@
+{
+  "profitctl_commit": "5cda50de6a1a6b41f82042675909a5f09637b17b",
+  "all": {
+    "numbers": {
+      "stack_found": 0,
+      "stack_invented": 0,
+      "math": 0.4,
+      "prices": null,
+      "forecast_against_bill": null,
+      "first_answer": null
+    },
+    "counts": {
+      "questions": 5,
+      "questions_right": 2,
+      "repositories": 2,
+      "services_real": 16,
+      "services_found": 0,
+      "services_reported": 1,
+      "services_invented": 0
+    }
+  },
+  "public": {
+    "numbers": {
+      "stack_found": 0,
+      "stack_invented": 0,
+      "math": 0.4,
+      "prices": null,
+      "forecast_against_bill": null,
+      "first_answer": null
+    },
+    "counts": {
+      "questions": 5,
+      "questions_right": 2,
+      "repositories": 2,
+      "services_real": 16,
+      "services_found": 0,
+      "services_reported": 1,
+      "services_invented": 0
+    }
+  },
+  "hidden": {
+    "numbers": {
+      "stack_found": null,
+      "stack_invented": null,
+      "math": null,
+      "prices": null,
+      "forecast_against_bill": null,
+      "first_answer": null
+    },
+    "counts": {
+      "questions": 0,
+      "questions_right": 0,
+      "repositories": 0,
+      "services_real": 0,
+      "services_found": 0,
+      "services_reported": 0,
+      "services_invented": 0
+    }
+  },
+  "public_cases": [
+    {
+      "id": "cached-tokens",
+      "notes": [
+        "right: 200,000 requests: $1217.60; should be $1217.60 (no place for: month)"
+      ]
+    },
+    {
+      "id": "expired-price",
+      "notes": [
+        "WRONG: April 2027: $7.50; should refuse the price of 2027-03-15 (no place for: month, included, round_up_to)",
+        "WRONG: February 2027: $7.50; should be $7.35 (no place for: month, included, round_up_to)"
+      ]
+    },
+    {
+      "id": "included-usage",
+      "notes": [
+        "WRONG: 1 million requests: $5.40; should be $5.00 (no place for: month, included)",
+        "WRONG: 8 million requests: $8.20; should be $5.20 (no place for: month, included)",
+        "WRONG: 100 million requests: $45.00; should be $41.40 (no place for: month, included)",
+        "WRONG: 20 million requests, counting requests only: $11.00; should be $8.00 (no place for: month, included)"
+      ]
+    },
+    {
+      "id": "missing-input",
+      "notes": [
+        "right: number of emails not known: a total is missing; should report emails as missing (no place for: month, included)"
+      ]
+    },
+    {
+      "id": "rounding-up",
+      "notes": [
+        "WRONG: storage and writes: $16.08; should be $14.11 (no place for: month, included, round_up_to)"
+      ]
+    },
+    {
+      "id": "executive-ai-assistant",
+      "notes": [
+        "found: none",
+        "missed: openai, anthropic, gcp, langsmith",
+        "invented: none"
+      ]
+    },
+    {
+      "id": "social-media-agent",
+      "notes": [
+        "found: none",
+        "missed: anthropic, openai, gcp, langsmith, arcade, firecrawl, supabase, slack, github, x, linkedin, reddit",
+        "invented: none"
+      ]
+    }
+  ]
+}

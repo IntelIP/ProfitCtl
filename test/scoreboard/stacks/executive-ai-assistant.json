@@ -1,0 +1,38 @@
+{
+  "id": "executive-ai-assistant",
+  "public": true,
+  "repository": "https://github.com/langchain-ai/executive-ai-assistant",
+  "commit": "758db7174223da7864feea7c9f8d1aba12923037",
+  "read_on": "2027-01-02",
+  "services": [
+    {
+      "name": "openai",
+      "evidence": "eaia/main/triage.py:48 ChatOpenAI; langgraph.json embeddings"
+    },
+    {
+      "name": "anthropic",
+      "evidence": "eaia/reflection_graphs.py:152 ChatAnthropic"
+    },
+    {
+      "name": "gcp",
+      "also": [
+        "google-cloud",
+        "google",
+        "vertex-ai",
+        "gemini",
+        "gmail",
+        "google-workspace"
+      ],
+      "evidence": "eaia/gmail.py:163 Gmail API, :331 Calendar API"
+    },
+    {
+      "name": "langsmith",
+      "also": [
+        "langgraph-platform",
+        "langchain"
+      ],
+      "evidence": "eaia/gmail.py:43 LANGSMITH_API_KEY; README: deployed on LangGraph Platform"
+    }
+  ],
+  "optional": []
+}

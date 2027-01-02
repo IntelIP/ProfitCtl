@@ -1,0 +1,56 @@
+{
+  "id": "rounding-up",
+  "public": true,
+  "question": "What do 42.3 GB-months of Cloudflare R2 Standard storage and 3,400,001 Class A operations cost a month on a subscription that started in January 2027?",
+  "worked_out_by_hand": [
+    "R2 rounds usage up to the next billing unit first, then takes off the free amount.",
+    "Storage: 42.3 becomes 43 GB-months; 43 - 10 free = 33; 33 x $0.0185 = $0.6105",
+    "Class A: 3,400,001 becomes 4 million; 4 - 1 free = 3 million; 3 x $4.50 = $13.50",
+    "Total $14.1105 = $14.11"
+  ],
+  "usage": [
+    {
+      "id": "gb-months"
+    },
+    {
+      "id": "class-a-operations"
+    }
+  ],
+  "services": [
+    {
+      "provider": "cloudflare",
+      "url": "https://developers.cloudflare.com/r2/pricing/",
+      "read_on": "2027-01-02",
+      "good_until": "2027-04-02",
+      "prices": [
+        {
+          "usage": "gb-months",
+          "usd": 0.0185,
+          "per": 1,
+          "included": 10,
+          "round_up_to": 1
+        },
+        {
+          "usage": "class-a-operations",
+          "usd": 4.5,
+          "per": 1000000,
+          "included": 1000000,
+          "round_up_to": 1000000
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "storage and writes",
+      "month": "2027-01",
+      "usage": {
+        "gb-months": 42.3,
+        "class-a-operations": 3400001
+      },
+      "answer": {
+        "usd": 14.11
+      }
+    }
+  ]
+}

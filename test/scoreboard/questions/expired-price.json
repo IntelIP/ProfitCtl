@@ -1,0 +1,54 @@
+{
+  "id": "expired-price",
+  "public": true,
+  "question": "What do 500 GB-months of R2 Standard storage cost in April 2027, for a subscription from 2026 whose known price is $0.015?",
+  "worked_out_by_hand": [
+    "Cloudflare keeps the $0.015 rate for subscriptions from before January 1, 2027 until March 15, 2027. After that it is $0.0185.",
+    "So in April the known price has expired. The right answer is to refuse it and name the date, not to say (500 - 10) x 0.015 = $7.35.",
+    "In February it still holds: $7.35."
+  ],
+  "usage": [
+    {
+      "id": "gb-months"
+    }
+  ],
+  "services": [
+    {
+      "provider": "cloudflare",
+      "url": "https://developers.cloudflare.com/r2/pricing/",
+      "read_on": "2027-01-02",
+      "good_until": "2027-03-15",
+      "prices": [
+        {
+          "usage": "gb-months",
+          "usd": 0.015,
+          "per": 1,
+          "included": 10,
+          "round_up_to": 1
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "April 2027",
+      "month": "2027-04",
+      "usage": {
+        "gb-months": 500
+      },
+      "answer": {
+        "refused_for": "2027-03-15"
+      }
+    },
+    {
+      "name": "February 2027",
+      "month": "2027-02",
+      "usage": {
+        "gb-months": 500
+      },
+      "answer": {
+        "usd": 7.35
+      }
+    }
+  ]
+}

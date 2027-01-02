@@ -1,0 +1,87 @@
+{
+  "id": "cached-tokens",
+  "public": true,
+  "question": "What does Claude Sonnet 5.6 cost for 200,000 requests a month that share an 8,000-token prompt kept in the 5-minute cache? 3,000 requests write the cache and 197,000 read it. Each request also has 500 new input tokens and 400 output tokens.",
+  "worked_out_by_hand": [
+    "Cache writes: 3,000 x 8,000 = 24 million tokens x $2.50 = $60.00",
+    "Cache reads: 197,000 x 8,000 = 1,576 million x $0.10 = $157.60",
+    "New input: 200,000 x 500 = 100 million x $2 = $200.00",
+    "Output: 200,000 x 400 = 80 million x $10 = $800.00",
+    "Total $1,217.60"
+  ],
+  "usage": [
+    {
+      "id": "requests"
+    },
+    {
+      "id": "cache-misses"
+    },
+    {
+      "id": "cache-hits"
+    },
+    {
+      "id": "cache-write-tokens",
+      "from": "cache-misses",
+      "times": 8000
+    },
+    {
+      "id": "cache-read-tokens",
+      "from": "cache-hits",
+      "times": 8000
+    },
+    {
+      "id": "input-tokens",
+      "from": "requests",
+      "times": 500
+    },
+    {
+      "id": "output-tokens",
+      "from": "requests",
+      "times": 400
+    }
+  ],
+  "services": [
+    {
+      "provider": "anthropic",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "read_on": "2027-01-02",
+      "good_until": "2027-04-02",
+      "prices": [
+        {
+          "usage": "cache-write-tokens",
+          "usd": 2.5,
+          "per": 1000000
+        },
+        {
+          "usage": "cache-read-tokens",
+          "usd": 0.1,
+          "per": 1000000
+        },
+        {
+          "usage": "input-tokens",
+          "usd": 2,
+          "per": 1000000
+        },
+        {
+          "usage": "output-tokens",
+          "usd": 10,
+          "per": 1000000
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "200,000 requests",
+      "month": "2027-01",
+      "usage": {
+        "requests": 200000,
+        "cache-misses": 3000,
+        "cache-hits": 197000
+      },
+      "answer": {
+        "usd": 1217.6
+      }
+    }
+  ]
+}
