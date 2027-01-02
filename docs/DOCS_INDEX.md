@@ -2,8 +2,7 @@
 
 ## Product Docs
 
-- [Product Development Roadmap](ROADMAP.md)
-- [Versioned Sprint Plan and Backlog](SPRINT_PLAN.md)
+- [Roadmap and what version 1.0 means](ROADMAP.md)
 - [Install Guide](INSTALL.md)
 - [Quick Start](QUICK_START.md)
 - [Economic decisions in Codex and Claude Code](economic-decisions.md)
