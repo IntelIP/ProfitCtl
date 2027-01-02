@@ -366,19 +366,32 @@ func validateClaimAuthority(claim string, source SourceType) error {
 	return nil
 }
 
+// StaleBefore reports whether the source's stale_after date is before start.
+// A source without that date does not expire.
+func (e Evidence) StaleBefore(start time.Time) (bool, error) {
+	if e.Source.StaleAfter == "" {
+		return false, nil
+	}
+	staleAfter, err := parseCaptureTime(e.Source.StaleAfter)
+	if err != nil {
+		return false, errors.New("source.stale_after must be an RFC3339 timestamp or ISO date")
+	}
+	return staleAfter.Before(start), nil
+}
+
 func validateEvidenceFreshForWindow(evidence Evidence, window TimeWindow) error {
 	if evidence.Source.Type != SourceProviderCatalog {
 		return nil
-	}
-	staleAfter, err := parseCaptureTime(evidence.Source.StaleAfter)
-	if err != nil {
-		return errors.New("source.stale_after must be an RFC3339 timestamp or ISO date")
 	}
 	windowStart, err := time.Parse(time.RFC3339, window.Start)
 	if err != nil {
 		return errors.New("window.start must be an RFC3339 timestamp")
 	}
-	if staleAfter.Before(windowStart) {
+	stale, err := evidence.StaleBefore(windowStart)
+	if err != nil {
+		return err
+	}
+	if stale {
 		return errors.New("provider_catalog source is stale before window start")
 	}
 	return nil

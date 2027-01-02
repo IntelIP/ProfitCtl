@@ -1,0 +1,197 @@
+{
+  "schema_version": "profitctl.system/v1",
+  "name": "Synthetic Workers Paid example",
+  "period": "monthly",
+  "month": "2027-01",
+  "currency": "USD",
+  "revenue_usd": {
+    "value": 100,
+    "evidence": {
+      "kind": "predicted",
+      "measurement": "synthetic",
+      "source": {
+        "type": "synthetic_fixture",
+        "artifact_identity": "examples/system/workers-paid-synthetic.json",
+        "captured_at": "2027-01-02"
+      },
+      "confidence": "low",
+      "confidence_rationale": "Synthetic example workload, not a real account."
+    }
+  },
+  "drivers": [
+    {
+      "id": "plan-months",
+      "unit": "month",
+      "value": {
+        "value": 1,
+        "evidence": {
+          "kind": "predicted",
+          "measurement": "synthetic",
+          "source": {
+            "type": "synthetic_fixture",
+            "artifact_identity": "examples/system/workers-paid-synthetic.json",
+            "captured_at": "2027-01-02"
+          },
+          "confidence": "low",
+          "confidence_rationale": "One subscription for the month."
+        }
+      }
+    },
+    {
+      "id": "requests",
+      "unit": "request",
+      "value": {
+        "value": 8000000,
+        "evidence": {
+          "kind": "predicted",
+          "measurement": "synthetic",
+          "source": {
+            "type": "synthetic_fixture",
+            "artifact_identity": "examples/system/workers-paid-synthetic.json",
+            "captured_at": "2027-01-02"
+          },
+          "confidence": "low",
+          "confidence_rationale": "Synthetic example workload, not a real account."
+        }
+      }
+    },
+    {
+      "id": "cpu-ms",
+      "unit": "cpu-millisecond",
+      "inputs": [
+        {
+          "id": "requests-to-cpu",
+          "from": "requests",
+          "input_unit": "request",
+          "output_unit": "cpu-millisecond",
+          "factor": {
+            "value": 5,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "synthetic",
+              "source": {
+                "type": "synthetic_fixture",
+                "artifact_identity": "examples/system/workers-paid-synthetic.json",
+                "captured_at": "2027-01-02"
+              },
+              "confidence": "low",
+              "confidence_rationale": "Synthetic example workload, not a real account."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "workers",
+      "provider": "cloudflare",
+      "role": "Serve requests",
+      "evidence": [
+        "https://developers.cloudflare.com/workers/platform/pricing/"
+      ],
+      "costs": [
+        {
+          "id": "plan",
+          "driver": "plan-months",
+          "unit": "month",
+          "usd_per_unit": {
+            "value": 5,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "declared",
+              "source": {
+                "type": "provider_catalog",
+                "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+                "captured_at": "2027-01-02",
+                "refresh_owner": "model-owner",
+                "refresh_cadence": "quarterly",
+                "stale_after": "2027-04-02"
+              },
+              "confidence": "medium",
+              "confidence_rationale": "Published Workers Paid price; confirm it against the account's contract."
+            }
+          }
+        },
+        {
+          "id": "requests",
+          "driver": "requests",
+          "unit": "request",
+          "usd_per_unit": {
+            "value": 0.0000003,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "declared",
+              "source": {
+                "type": "provider_catalog",
+                "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+                "captured_at": "2027-01-02",
+                "refresh_owner": "model-owner",
+                "refresh_cadence": "quarterly",
+                "stale_after": "2027-04-02"
+              },
+              "confidence": "medium",
+              "confidence_rationale": "Published Workers Paid price; confirm it against the account's contract."
+            }
+          },
+          "included": {
+            "value": 10000000,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "declared",
+              "source": {
+                "type": "provider_catalog",
+                "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+                "captured_at": "2027-01-02",
+                "refresh_owner": "model-owner",
+                "refresh_cadence": "quarterly",
+                "stale_after": "2027-04-02"
+              },
+              "confidence": "medium",
+              "confidence_rationale": "Published Workers Paid price; confirm it against the account's contract."
+            }
+          }
+        },
+        {
+          "id": "cpu",
+          "driver": "cpu-ms",
+          "unit": "cpu-millisecond",
+          "usd_per_unit": {
+            "value": 0.00000002,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "declared",
+              "source": {
+                "type": "provider_catalog",
+                "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+                "captured_at": "2027-01-02",
+                "refresh_owner": "model-owner",
+                "refresh_cadence": "quarterly",
+                "stale_after": "2027-04-02"
+              },
+              "confidence": "medium",
+              "confidence_rationale": "Published Workers Paid price; confirm it against the account's contract."
+            }
+          },
+          "included": {
+            "value": 30000000,
+            "evidence": {
+              "kind": "predicted",
+              "measurement": "declared",
+              "source": {
+                "type": "provider_catalog",
+                "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+                "captured_at": "2027-01-02",
+                "refresh_owner": "model-owner",
+                "refresh_cadence": "quarterly",
+                "stale_after": "2027-04-02"
+              },
+              "confidence": "medium",
+              "confidence_rationale": "Published Workers Paid price; confirm it against the account's contract."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

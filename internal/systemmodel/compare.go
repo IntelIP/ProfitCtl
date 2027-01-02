@@ -22,7 +22,7 @@ type Comparison struct {
 }
 
 func modelInputs(m Model) map[string]any {
-	out := map[string]any{"revenue": m.Revenue}
+	out := map[string]any{"revenue": m.Revenue, "month": m.Month}
 	for _, d := range m.Drivers {
 		out["driver:"+d.ID] = d.Value
 		out["unit:"+d.ID] = d.Unit

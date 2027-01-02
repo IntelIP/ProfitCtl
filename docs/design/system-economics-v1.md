@@ -62,11 +62,37 @@ concealing missing evidence. Cycles, dangling references, mismatched units,
 duplicate IDs, nonfinite arithmetic and undeclared fields are rejected.
 
 Services contain cost lines referencing drivers and sourced USD-per-driver-unit
-prices. A modeled-free service requires a reason. Partial known spend is always
+prices. A line may also carry the terms below. A modeled-free service requires a reason. Partial known spend is always
 separate from total spend; total and margin remain null if any cost is unknown.
 Revenue is an explicit input. Changes are compared across two full models with
 the same period and currency. Reports retain driver paths and changed inputs;
 they describe consequences of declared links, not inferred causal truth.
+
+### Price terms of a cost line
+
+All are optional. A line without them costs quantity times `usd_per_unit`. They
+apply in this order:
+
+| Field | Meaning |
+| --- | --- |
+| `round_up_to` | The month's usage is rounded up to a whole multiple of this many units |
+| `included` | Units the plan already covers, as a sourced value |
+| `tiers` | `[{"above": units, "usd_per_unit": …}]`: the price of the units above that quantity. Units below it keep the earlier price. `above` counts from the first unit after the included ones |
+| `minimum_usd` | The least the line costs in a month, as a sourced value, even without usage |
+
+A plan's fixed fee is its own line on a driver of one month, so it counts once. Each
+metered line then has its own `included`. When several services use up one allowance,
+add their usage together in one derived driver and price that driver in one line;
+`included` on each service would grant the allowance more than once.
+`examples/system/workers-paid-synthetic.json` shows a plan fee with two metered lines.
+
+An unknown term leaves the line's cost unknown. A term whose evidence has a
+`stale_after` before the month being priced is refused, and the message names the term
+and the date. The model's optional `month` (`YYYY-MM`) is that month; without it, the
+current month in UTC applies.
+
+Not covered: a tier price that applies to all units at once, one minimum or credit
+shared by several lines, and rounding of each single request.
 
 Condere receipt import accepts a deliberately sanitized envelope with assessment
 ID, outcome and UsageReceipt-shaped entries. It produces per-provider/model
@@ -93,6 +119,5 @@ prevents a sample total from silently becoming a monthly forecast.
 ## Deliberate limits
 
 No automatic live topology, learned causal graph, queue simulation, autoscaler,
-database capacity predictor or quality evaluator is claimed. Nonlinear tiers,
-cache behavior, retries and fan-out must be represented by explicitly reviewed
+database capacity predictor or quality evaluator is claimed. Cache behavior, retries and fan-out must be represented by explicitly reviewed
 scenario inputs. Unknowns are acquisition work, not permission to guess.

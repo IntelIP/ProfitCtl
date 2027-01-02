@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Next]
+
+### Added
+
+- `profitctl system` cost lines can carry included usage, price tiers, a monthly minimum and usage rounding. Models can name the `month` they price.
+
+### Changed
+
+- `profitctl system evaluate` and `compare` refuse a price whose `stale_after` is before the month being priced.
+
 ## [0.1.5]
 
 ### Added
