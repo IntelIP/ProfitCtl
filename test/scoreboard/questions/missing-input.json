@@ -1,0 +1,43 @@
+{
+  "id": "missing-input",
+  "public": true,
+  "question": "What does Resend Pro cost a month when nobody knows how many emails the app sends?",
+  "worked_out_by_hand": [
+    "The plan is $20 with 50,000 emails, then $0.90 per 1,000.",
+    "The number of emails is not known, so there is no total. The right answer names the emails as missing, and does not say $20."
+  ],
+  "usage": [
+    {
+      "id": "emails"
+    }
+  ],
+  "services": [
+    {
+      "provider": "resend",
+      "url": "https://resend.com/pricing",
+      "read_on": "2027-01-02",
+      "good_until": "2027-04-02",
+      "plan_usd": 20,
+      "prices": [
+        {
+          "usage": "emails",
+          "usd": 0.9,
+          "per": 1000,
+          "included": 50000
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "number of emails not known",
+      "month": "2027-01",
+      "usage": {
+        "emails": null
+      },
+      "answer": {
+        "missing": "emails"
+      }
+    }
+  ]
+}

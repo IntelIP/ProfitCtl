@@ -1,0 +1,88 @@
+{
+  "id": "included-usage",
+  "public": true,
+  "question": "What does Cloudflare Workers Paid cost a month when each request uses 5 ms of CPU?",
+  "worked_out_by_hand": [
+    "The plan is $5. It includes 10 million requests and 30 million ms of CPU. Then $0.30 per million requests and $0.02 per million ms.",
+    "1 million requests, 5 million ms: all included = $5.00",
+    "8 million requests, 40 million ms: 5 + (40 - 30) x 0.02 = $5.20",
+    "100 million requests, 500 million ms: 5 + (100 - 10) x 0.30 + (500 - 30) x 0.02 = 5 + 27 + 9.40 = $41.40",
+    "20 million requests, no CPU counted: 5 + (20 - 10) x 0.30 = $8.00"
+  ],
+  "usage": [
+    {
+      "id": "requests"
+    },
+    {
+      "id": "cpu-ms",
+      "from": "requests",
+      "times": 5
+    }
+  ],
+  "services": [
+    {
+      "provider": "cloudflare",
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "read_on": "2027-01-02",
+      "good_until": "2027-04-02",
+      "plan_usd": 5,
+      "prices": [
+        {
+          "usage": "requests",
+          "usd": 0.3,
+          "per": 1000000,
+          "included": 10000000
+        },
+        {
+          "usage": "cpu-ms",
+          "usd": 0.02,
+          "per": 1000000,
+          "included": 30000000
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "1 million requests",
+      "month": "2027-01",
+      "usage": {
+        "requests": 1000000
+      },
+      "answer": {
+        "usd": 5.0
+      }
+    },
+    {
+      "name": "8 million requests",
+      "month": "2027-01",
+      "usage": {
+        "requests": 8000000
+      },
+      "answer": {
+        "usd": 5.2
+      }
+    },
+    {
+      "name": "100 million requests",
+      "month": "2027-01",
+      "usage": {
+        "requests": 100000000
+      },
+      "answer": {
+        "usd": 41.4
+      }
+    },
+    {
+      "name": "20 million requests, counting requests only",
+      "month": "2027-01",
+      "usage": {
+        "requests": 20000000,
+        "cpu-ms": 0
+      },
+      "answer": {
+        "usd": 8.0
+      }
+    }
+  ]
+}
