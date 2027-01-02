@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	costv1 "github.com/IntelIP/ProfitCtl/pkg/contracts/cost/v1"
 )
@@ -40,11 +41,25 @@ type Driver struct {
 	Value  *Assumption `json:"value,omitempty"`
 	Inputs []Link      `json:"inputs,omitempty"`
 }
+
+// CostLine prices one driver. Evaluate rounds the usage, subtracts what is included,
+// applies the tiers and then the minimum. A plan's fixed fee is a line of its own, so it
+// counts once however many lines have included usage from that plan.
 type CostLine struct {
-	ID     string     `json:"id"`
-	Driver string     `json:"driver"`
-	Unit   string     `json:"unit"`
-	Price  Assumption `json:"usd_per_unit"`
+	ID        string      `json:"id"`
+	Driver    string      `json:"driver"`
+	Unit      string      `json:"unit"`
+	Price     Assumption  `json:"usd_per_unit"`
+	RoundUpTo *float64    `json:"round_up_to,omitempty"`
+	Included  *Assumption `json:"included,omitempty"`
+	Tiers     []Tier      `json:"tiers,omitempty"`
+	Minimum   *Assumption `json:"minimum_usd,omitempty"`
+}
+
+// Tier is the price of the units above a quantity, counted after the included usage.
+type Tier struct {
+	Above float64    `json:"above"`
+	Price Assumption `json:"usd_per_unit"`
 }
 type Service struct {
 	ID         string     `json:"id"`
@@ -59,6 +74,7 @@ type Model struct {
 	SchemaVersion string     `json:"schema_version"`
 	Name          string     `json:"name"`
 	Period        string     `json:"period"`
+	Month         string     `json:"month,omitempty"` // YYYY-MM; the current month when absent
 	Currency      string     `json:"currency"`
 	Revenue       Assumption `json:"revenue_usd"`
 	Drivers       []Driver   `json:"drivers"`
@@ -187,12 +203,115 @@ func (a Assumption) validate() error {
 	}
 	return a.Evidence.Validate()
 }
+
+type term struct {
+	name string
+	Assumption
+}
+
+// terms lists every sourced number of the line's price.
+func (c CostLine) terms(service string) []term {
+	id := service + "/" + c.ID
+	out := []term{{"price:" + id, c.Price}}
+	if c.Included != nil {
+		out = append(out, term{"included:" + id, *c.Included})
+	}
+	for i, t := range c.Tiers {
+		out = append(out, term{fmt.Sprintf("tier:%s/%d", id, i+1), t.Price})
+	}
+	if c.Minimum != nil {
+		out = append(out, term{"minimum:" + id, *c.Minimum})
+	}
+	return out
+}
+func (c CostLine) validate(service string, month time.Time) error {
+	if c.RoundUpTo != nil && (!finite(*c.RoundUpTo) || *c.RoundUpTo == 0) {
+		return fmt.Errorf("cost line %s/%s: round_up_to must be finite and above zero", service, c.ID)
+	}
+	above := 0.0
+	for _, t := range c.Tiers {
+		if !finite(t.Above) || t.Above <= above {
+			return fmt.Errorf("cost line %s/%s: tiers must start above zero and go up", service, c.ID)
+		}
+		above = t.Above
+	}
+	for _, t := range c.terms(service) {
+		if err := t.validate(); err != nil {
+			return fmt.Errorf("%s: %w", t.name, err)
+		}
+		if t.Evidence == nil {
+			continue
+		}
+		stale, err := t.Evidence.StaleBefore(month)
+		if err != nil {
+			return fmt.Errorf("%s: %w", t.name, err)
+		}
+		if stale {
+			return fmt.Errorf("%s expired: its stale_after %s is before %s, the month being priced", t.name, t.Evidence.Source.StaleAfter, month.Format(monthLayout))
+		}
+	}
+	return nil
+}
+
+// cost is what the line adds to the bill for this usage, or nil when one of its terms is unknown.
+func (c CostLine) cost(usage float64) *float64 {
+	for _, t := range c.terms("") {
+		if t.Value == nil {
+			return nil
+		}
+	}
+	if c.RoundUpTo != nil {
+		blocks := usage / *c.RoundUpTo
+		// 1.1 / 0.1 is a hair above 11 in floating point; that is not a twelfth block.
+		if whole := math.Round(blocks); math.Abs(blocks-whole) > 1e-12*blocks {
+			blocks = math.Ceil(blocks)
+		} else {
+			blocks = whole
+		}
+		usage = blocks * *c.RoundUpTo
+	}
+	if c.Included != nil {
+		usage = math.Max(0, usage-*c.Included.Value)
+	}
+	total, from, price := 0.0, 0.0, *c.Price.Value
+	for _, t := range c.Tiers {
+		if usage <= t.Above {
+			break
+		}
+		total += (t.Above - from) * price
+		from, price = t.Above, *t.Price.Value
+	}
+	total += (usage - from) * price
+	if c.Minimum != nil {
+		total = math.Max(total, *c.Minimum.Value)
+	}
+	return &total
+}
+
+const monthLayout = "2006-01"
+
+// pricedMonth is the first moment of the month whose prices apply.
+func (m Model) pricedMonth() (time.Time, error) {
+	if m.Month == "" {
+		now := time.Now().UTC()
+		return time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC), nil
+	}
+	month, err := time.Parse(monthLayout, m.Month)
+	if err != nil {
+		return month, fmt.Errorf("month must be YYYY-MM")
+	}
+	return month, nil
+}
 func (m Model) Validate() error {
 	if m.SchemaVersion != SchemaVersion || strings.TrimSpace(m.Name) == "" || m.Period != "monthly" || m.Currency != "USD" {
 		return fmt.Errorf("expected %s, name, monthly period and USD currency", SchemaVersion)
 	}
 	if len(m.Drivers) == 0 || len(m.Drivers) > 512 || len(m.Services) == 0 || len(m.Services) > 256 {
 		return fmt.Errorf("expected 1..512 drivers and 1..256 services")
+	}
+	month, err := m.pricedMonth()
+	if err != nil {
+		return err
 	}
 	if err := m.Revenue.validate(); err != nil {
 		return fmt.Errorf("revenue: %w", err)
@@ -254,8 +373,8 @@ func (m Model) Validate() error {
 				return fmt.Errorf("invalid cost line %s/%s", s.ID, c.ID)
 			}
 			seen[c.ID] = true
-			if err := c.Price.validate(); err != nil {
-				return fmt.Errorf("price %s/%s: %w", s.ID, c.ID, err)
+			if err := c.validate(s.ID, month); err != nil {
+				return err
 			}
 		}
 	}
@@ -372,18 +491,20 @@ func Evaluate(m Model) (Report, error) {
 		x := ServiceResult{ID: s.ID, Provider: s.Provider, Role: s.Role, Evidence: s.Evidence, DependsOn: s.DependsOn, FreeReason: s.FreeReason, Lines: []LineResult{}}
 		known := true
 		for _, c := range s.Costs {
-			gap("price:"+s.ID+"/"+c.ID, c.Price)
+			for _, t := range c.terms(s.ID) {
+				gap(t.name, t.Assumption)
+			}
 			line := LineResult{ID: c.ID, Driver: c.Driver}
-			q := results[c.Driver].Quantity
-			if q == nil || c.Price.Value == nil {
+			if q := results[c.Driver].Quantity; q != nil {
+				line.Cost = c.cost(*q)
+			}
+			if line.Cost == nil {
 				known = false
 			} else {
-				v := *q * *c.Price.Value
-				if !finite(v) {
+				if !finite(*line.Cost) {
 					return Report{}, fmt.Errorf("cost %s/%s arithmetic overflow", s.ID, c.ID)
 				}
-				line.Cost = number(v)
-				x.KnownCost += v
+				x.KnownCost += *line.Cost
 			}
 			x.Lines = append(x.Lines, line)
 		}
